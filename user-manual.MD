@@ -37,6 +37,10 @@ El panel de usuarios no muestra cuentas superadmin. El botón de exportación so
 
 El nombre y perfil de la sesión aparecen en el encabezado. Una cuenta inactiva no puede iniciar sesión; contacte a un administrador.
 
+### Buscar personas
+
+En asistencia, gestión de personas y la pestaña **Personas** del panel administrativo, busque por nombre, apellido o cédula. El filtro se activa con tres caracteres y no distingue mayúsculas ni acentos: por ejemplo, `jose` encuentra tanto **José** como **Jose**. La letra **ñ** se distingue de la **n**.
+
 ### Registrar asistencia
 
 1. Abra la vista de asistencia; si está en personas, pulse **Ir a Tomar asistencia**.
@@ -46,7 +50,21 @@ El nombre y perfil de la sesión aparecen en el encabezado. Una cuenta inactiva 
 
 Cada cambio se guarda automáticamente y aparece un mensaje de confirmación o error; no hay un botón de guardar. Las personas marcadas aparecen primero. El contador **Asistentes**, cuando se muestra, indica el total de personas marcadas para la fecha, no solo las del filtro.
 
+Para el día de hoy y sin texto en el buscador, **Total** muestra el número de personas del directorio y el indicador verde muestra el porcentaje de ellas que asistieron, redondeado al entero más cercano. El porcentaje se actualiza al marcar o desmarcar personas y no aparece al buscar ni al consultar fechas anteriores.
+
 Al elegir una fecha anterior, la lista es solo de consulta y muestra los asistentes registrados ese día. Los puntos en el calendario señalan fechas con asistencia.
+
+### Imprimir o guardar la asistencia en PDF
+
+1. En una pantalla de escritorio, seleccione la fecha de asistencia que desea consultar.
+2. Pulse el botón verde **Imprimir**, identificado con una impresora, junto a los contadores.
+3. En el diálogo del navegador, seleccione **Guardar como PDF** y confirme dónde guardar el archivo.
+
+El botón aparece en pantallas grandes y está deshabilitado si no hay asistentes disponibles o mientras se guarda un cambio. Puede imprimir tanto la asistencia de hoy como la de fechas anteriores.
+
+El listado incluye el logo de Ararat, la fecha, el total de asistentes y los totales de miembros y visitantes. Los líderes se incluyen en el total general, pero no en los totales de miembros o visitantes. Cada fila muestra nombre, cédula y tipo de persona, y señala junto al nombre si es **Bebé**, **Niño** o **Adolescente**. Se incluyen todos los asistentes de la fecha, aunque haya una búsqueda activa.
+
+El nombre sugerido incluye la fecha de asistencia, por ejemplo `Asistencia-Ararat-2026-07-15.pdf`. El navegador controla el nombre final del archivo.
 
 ### Registrar o editar una persona
 
