@@ -203,168 +203,173 @@ export default function AttendanceClient({ people, initialLogs, currentDate, ser
     <div className="max-w-3xl mx-auto bg-white p-6 rounded-xl shadow-xs border border-zinc-200 dark:bg-zinc-800 dark:border-zinc-700 print:max-w-none print:border-0 print:p-0 print:shadow-none print:bg-white">
       <div className="print:hidden">
 
-      {/* Selector de fecha y botón de guardar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-100 dark:border-zinc-700 pb-6 mb-6">
-        <div>
-          <label className="block text-sm font-medium mb-1 text-zinc-700 dark:text-zinc-300">
-            Seleccionar Fecha
-          </label>
+        {/* Selector de fecha y botón de guardar */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-100 dark:border-zinc-700 pb-6 mb-6">
+          <div>
+            <label className="block text-sm font-medium mb-1 text-zinc-700 dark:text-zinc-300">
+              Seleccionar Fecha
+            </label>
 
-          <DatePicker
-            selected={selectedDate}
-            onChange={handleDateChange}
-            dateFormat="dd/MMM/yyyy"
-            placeholderText="Elige un día"
-            locale="es"
-            showMonthDropdown
-            showYearDropdown
-            dropdownMode="select"
-            customInput={<input inputMode="none" />}
-            maxDate={new Date()}
-            disabled={isPending} // Deshabilitar el input temporalmente mientras procesa
-            dayClassName={(date) => {
-              const day = date.getDay();
-              const dateString = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-              return [
-                day === 0 || day === 6 ? "weekend-day" : "",
-                attendanceDateSet.has(dateString) ? "attendance-day" : "",
-              ].filter(Boolean).join(" ");
-            }}
-            className="p-2 w-full sm:w-[140px] rounded-md border border-zinc-300 bg-transparent focus:outline-blue-500 font-medium text-zinc-900 dark:text-zinc-100 text-center disabled:opacity-50"
-          />
-          <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-            <span className="text-emerald-600 dark:text-emerald-400" aria-hidden="true">●</span> Fecha con asistencia
-          </p>
-        </div>
-
-        <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4">
-          {message && <p className="text-sm font-medium text-green-600 dark:text-green-400 sm:whitespace-nowrap">{message}</p>}
-
-          {isSelectedToday ? (
-            <p className="text-sm italic text-zinc-500 dark:text-zinc-400">
-              <span className="sm:hidden">Guardado automático</span>
-              <span className="hidden sm:inline">Los cambios se guardan automáticamente</span>
+            <DatePicker
+              selected={selectedDate}
+              onChange={handleDateChange}
+              dateFormat="dd/MMM/yyyy"
+              placeholderText="Elige un día"
+              locale="es"
+              showMonthDropdown
+              showYearDropdown
+              dropdownMode="select"
+              customInput={<input inputMode="none" />}
+              maxDate={new Date()}
+              disabled={isPending} // Deshabilitar el input temporalmente mientras procesa
+              dayClassName={(date) => {
+                const day = date.getDay();
+                const dateString = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+                return [
+                  day === 0 || day === 6 ? "weekend-day" : "",
+                  attendanceDateSet.has(dateString) ? "attendance-day" : "",
+                ].filter(Boolean).join(" ");
+              }}
+              className="p-2 w-full sm:w-[140px] rounded-md border border-zinc-300 bg-transparent focus:outline-blue-500 font-medium text-zinc-900 dark:text-zinc-100 text-center disabled:opacity-50"
+            />
+            <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+              <span className="text-emerald-600 dark:text-emerald-400" aria-hidden="true">●</span> Fecha con asistencia
             </p>
-          ) : (
-            <p className="text-sm italic text-zinc-500 dark:text-zinc-400">
-              Solo consulta
-            </p>
-          )}
-        </div>
-      </div>
+          </div>
 
-      {/* 4. CONTROL DE ESTADO DE TRANSICIÓN */}
-      {isPending ? (
-        <div className="flex flex-col items-center justify-center py-12 gap-3">
-          {/* Un spinner CSS simple y elegante */}
-          <div className="w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
-          <p className="text-zinc-500 italic text-sm text-center dark:text-zinc-400 animate-pulse">
-            Procesando...
-          </p>
-        </div>
-      ) : !hasRecords && !isSelectedToday ? (
-        <p className="text-zinc-500 italic text-sm text-center py-8 dark:text-zinc-400">
-          No se registraron asistencias <br />en este día
-        </p>
-      ) : (
-        <>
-          <PersonSearch value={searchTerm} onChange={setSearchTerm} />
+          <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4">
+            {message && <p className="text-sm font-medium text-green-600 dark:text-green-400 sm:whitespace-nowrap">{message}</p>}
 
-          {/* Listado de personas */}
-          <div className="flex flex-col gap-2">
-            {(visiblePeople.length > 0 || attendedIds.size > 0) && (
-              <div className="flex items-center justify-between mb-2">
-                <h3 className="hidden sm:block text-sm font-semibold uppercase tracking-wider text-zinc-400">
-                  {isSelectedToday ? "Directorio" : "Asistentes"}
-                </h3>
-                <div className="ml-auto flex items-center gap-2 sm:ml-0">
-                  <button
-                    type="button"
-                    onClick={handlePrint}
-                    disabled={attendedPeople.length === 0 || pendingPersonIds.size > 0}
-                    className="hidden lg:inline-flex items-center gap-2 rounded-md bg-emerald-600 px-3 py-2 text-sm font-bold text-white shadow-sm transition-colors hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
-                      <path d="M6 14h12v7H6zM18 12h.01" />
-                    </svg>
-                    Imprimir
-                  </button>
-                  {attendedIds.size > 0 && (
-                    <span className="text-sm font-medium bg-zinc-100 text-zinc-700 dark:bg-zinc-700 dark:text-zinc-200 px-2.5 py-0.5 rounded-full">
-                      Asistentes: {attendedIds.size}
-                    </span>
-                  )}
-                  {isSelectedToday && searchTerm.trim().length === 0 && (
-                    <span className="text-sm font-medium bg-zinc-100 text-zinc-700 dark:bg-zinc-700 dark:text-zinc-200 px-2.5 py-0.5 rounded-full">
-                      Total: {visiblePeople.length}
-                    </span>
-                  )}
-                  {isPersonSearchActive(searchTerm) && (
-                    <span className="text-xs font-medium bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-400 px-2.5 py-0.5 rounded-full">
-                      Resultados: {visiblePeople.length}
-                    </span>
-                  )}
-                </div>
-              </div>
-            )}
-
-            {visiblePeople.length === 0 ? (
-              <p className="text-zinc-500 italic text-sm text-center py-6 dark:text-zinc-400">
-                No se encontraron personas que coincidan con la búsqueda
+            {isSelectedToday ? (
+              <p className="text-sm italic text-zinc-500 dark:text-zinc-400">
+                <span className="sm:hidden">Guardado automático</span>
+                <span className="hidden sm:inline">Los cambios se guardan automáticamente</span>
               </p>
             ) : (
-              visiblePeople.map((person) => {
-                const isChecked = attendedIds.has(person.id);
-
-                const currentRole = getRoleBadge(person.person_type);
-
-                return (
-                  <label
-                    key={person.id}
-                    className={`flex items-center justify-between p-3.5 rounded-lg border transition-all select-none ${!isSelectedToday ? 'cursor-default' : 'cursor-pointer'
-                      } ${isChecked && isSelectedToday
-                        ? 'bg-blue-50/50 border-blue-200 dark:bg-blue-950/20 dark:border-blue-900/50'
-                        : 'bg-zinc-50 border-zinc-100 hover:bg-zinc-100 dark:bg-zinc-700/50 dark:border-zinc-600 dark:hover:bg-zinc-700'
-                      }`}
-                  >
-                    <div className="flex items-center gap-3">
-                      {isSelectedToday && (
-                        <input
-                          type="checkbox"
-                          checked={isChecked}
-                          disabled={pendingPersonIds.has(person.id)}
-                          onChange={() => handleCheckboxChange(person.id)}
-                          className="w-5 h-5 rounded border-zinc-300 text-blue-600 focus:ring-blue-500 cursor-pointer disabled:cursor-wait disabled:opacity-50"
-                        />
-                      )}
-                      <div>
-                        <p className="font-semibold text-sm text-zinc-800 dark:text-zinc-200 flex items-center gap-1 flex-wrap">
-                          <span>{person.first_name} {person.last_name}</span>
-                          <AgeBadges lastName={person.last_name} />
-                        </p>
-                        {person.notes?.trim() && (
-                          <p className="text-xs text-amber-700 dark:text-amber-300 mt-1 whitespace-pre-wrap">
-                            <span aria-hidden="true">📝 </span>
-                            {person.notes}
-                          </p>
-                        )}
-                        <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                          Cédula: {person.id_number || "No registrada"}
-                        </p>
-                      </div>
-                    </div>
-
-                    <span className={`text-[11px] px-2.5 py-0.5 rounded-full font-medium ${currentRole.classes}`}>
-                      {currentRole.label}
-                    </span>
-                  </label>
-                );
-              })
+              <p className="text-sm italic text-zinc-500 dark:text-zinc-400">
+                Solo consulta
+              </p>
             )}
           </div>
-        </>
-      )}
+        </div>
+
+        {/* 4. CONTROL DE ESTADO DE TRANSICIÓN */}
+        {isPending ? (
+          <div className="flex flex-col items-center justify-center py-12 gap-3">
+            {/* Un spinner CSS simple y elegante */}
+            <div className="w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+            <p className="text-zinc-500 italic text-sm text-center dark:text-zinc-400 animate-pulse">
+              Procesando...
+            </p>
+          </div>
+        ) : !hasRecords && !isSelectedToday ? (
+          <p className="text-zinc-500 italic text-sm text-center py-8 dark:text-zinc-400">
+            No se registraron asistencias <br />en este día
+          </p>
+        ) : (
+          <>
+            <PersonSearch value={searchTerm} onChange={setSearchTerm} />
+
+            {/* Listado de personas */}
+            <div className="flex flex-col gap-2">
+              {(visiblePeople.length > 0 || attendedIds.size > 0) && (
+                <div className="flex items-center justify-between mb-2">
+                  <h3 className="hidden sm:block text-sm font-semibold uppercase tracking-wider text-zinc-400">
+                    {isSelectedToday ? "Directorio" : "Asistentes"}
+                  </h3>
+                  <div className="ml-auto flex flex-wrap items-center justify-end gap-2 sm:ml-0">
+                    <button
+                      type="button"
+                      onClick={handlePrint}
+                      disabled={attendedPeople.length === 0 || pendingPersonIds.size > 0}
+                      className="hidden lg:inline-flex items-center gap-2 rounded-md bg-emerald-600 px-3 py-2 text-sm font-bold text-white shadow-sm transition-colors hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                        <path d="M6 14h12v7H6zM18 12h.01" />
+                      </svg>
+                      Imprimir
+                    </button>
+                    {isSelectedToday && searchTerm.trim().length === 0 && (
+                      <span aria-label="Porcentaje de asistencia" className="text-base font-bold bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300 px-2.5 py-0.5 rounded-full">
+                        {visiblePeople.length > 0 ? Math.round((attendedPeople.length / visiblePeople.length) * 100) : 0}%
+                      </span>
+                    )}
+                    {attendedIds.size > 0 && (
+                      <span className="text-sm font-medium bg-zinc-100 text-zinc-700 dark:bg-zinc-700 dark:text-zinc-200 px-2.5 py-0.5 rounded-full">
+                        Asistentes: {attendedIds.size}
+                      </span>
+                    )}
+                    {isSelectedToday && searchTerm.trim().length === 0 && (
+                      <span className="text-sm font-medium bg-zinc-100 text-zinc-700 dark:bg-zinc-700 dark:text-zinc-200 px-2.5 py-0.5 rounded-full">
+                        Total: {visiblePeople.length}
+                      </span>
+                    )}
+                    {isPersonSearchActive(searchTerm) && (
+                      <span className="text-xs font-medium bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-400 px-2.5 py-0.5 rounded-full">
+                        Resultados: {visiblePeople.length}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {visiblePeople.length === 0 ? (
+                <p className="text-zinc-500 italic text-sm text-center py-6 dark:text-zinc-400">
+                  No se encontraron personas que coincidan con la búsqueda
+                </p>
+              ) : (
+                visiblePeople.map((person) => {
+                  const isChecked = attendedIds.has(person.id);
+
+                  const currentRole = getRoleBadge(person.person_type);
+
+                  return (
+                    <label
+                      key={person.id}
+                      className={`flex items-center justify-between p-3.5 rounded-lg border transition-all select-none ${!isSelectedToday ? 'cursor-default' : 'cursor-pointer'
+                        } ${isChecked && isSelectedToday
+                          ? 'bg-blue-50/50 border-blue-200 dark:bg-blue-950/20 dark:border-blue-900/50'
+                          : 'bg-zinc-50 border-zinc-100 hover:bg-zinc-100 dark:bg-zinc-700/50 dark:border-zinc-600 dark:hover:bg-zinc-700'
+                        }`}
+                    >
+                      <div className="flex items-center gap-3">
+                        {isSelectedToday && (
+                          <input
+                            type="checkbox"
+                            checked={isChecked}
+                            disabled={pendingPersonIds.has(person.id)}
+                            onChange={() => handleCheckboxChange(person.id)}
+                            className="w-5 h-5 rounded border-zinc-300 text-blue-600 focus:ring-blue-500 cursor-pointer disabled:cursor-wait disabled:opacity-50"
+                          />
+                        )}
+                        <div>
+                          <p className="font-semibold text-sm text-zinc-800 dark:text-zinc-200 flex items-center gap-1 flex-wrap">
+                            <span>{person.first_name} {person.last_name}</span>
+                            <AgeBadges lastName={person.last_name} />
+                          </p>
+                          {person.notes?.trim() && (
+                            <p className="text-xs text-amber-700 dark:text-amber-300 mt-1 whitespace-pre-wrap">
+                              <span aria-hidden="true">📝 </span>
+                              {person.notes}
+                            </p>
+                          )}
+                          <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                            Cédula: {person.id_number || "No registrada"}
+                          </p>
+                        </div>
+                      </div>
+
+                      <span className={`text-[11px] px-2.5 py-0.5 rounded-full font-medium ${currentRole.classes}`}>
+                        {currentRole.label}
+                      </span>
+                    </label>
+                  );
+                })
+              )}
+            </div>
+          </>
+        )}
       </div>
       <section className="hidden print:block print:text-black" aria-label="Listado de asistencia para imprimir">
         <div className="flex items-center gap-4 border-b border-zinc-400 pb-4 mb-4">
@@ -372,7 +377,9 @@ export default function AttendanceClient({ people, initialLogs, currentDate, ser
           <div>
             <h2 className="text-xl font-bold">Listado de asistencia</h2>
             <p>Fecha: {selectedDate ? format(selectedDate, "dd/MM/yyyy") : dateKey}</p>
-            <p>Asistentes: {attendedPeople.length}</p>
+            <p>Asistentes: {attendedPeople.length} personas</p>
+            <p>Miembros: {attendedPeople.filter((person) => person.person_type === "member").length} personas</p>
+            <p>Visitantes: {attendedPeople.filter((person) => person.person_type === "visitor").length} personas</p>
           </div>
         </div>
         <table className="w-full border-collapse text-sm">

@@ -127,12 +127,43 @@ describe("AttendanceClient", () => {
       expect(within(report).getByRole("img", { name: "Logo Iglesia Ararat", hidden: true })).toBeInTheDocument();
       expect(report).toHaveTextContent("Fecha: 15/07/2026");
       expect(report).toHaveTextContent("Asistentes: 2");
+      expect(report).toHaveTextContent("Miembros: 1");
+      expect(report).toHaveTextContent("Visitantes: 1");
       expect(report).toHaveTextContent("Ana Perez");
       expect(report).toHaveTextContent("Luis Mora");
       expect(report).not.toHaveTextContent("Carla Rivas");
     } finally {
       print.mockRestore();
     }
+  });
+
+  it("updates printable member and visitor totals when attendance changes", async () => {
+    const today = toDateString(new Date());
+    const people = [
+      ...makePeople(),
+      { id: "p4", id_number: null, first_name: "David", last_name: "Soto", person_type: "leader", notes: null },
+    ];
+    const { container } = render(
+      <AttendanceClient
+        people={people}
+        initialLogs={[{ person_id: "p1" }, { person_id: "p4" }]}
+        currentDate={today}
+        serverToday={today}
+        attendanceDates={[]}
+      />,
+    );
+    const report = container.querySelector("section[aria-label='Listado de asistencia para imprimir']");
+    expect(report).toHaveTextContent("Asistentes: 2 personas");
+    expect(report).toHaveTextContent("Miembros: 1");
+    expect(report).toHaveTextContent("Visitantes: 0");
+
+    const visitor = screen.getByText("Luis Mora").closest("label");
+    if (!visitor) throw new Error("No se encontró la tarjeta del visitante");
+    fireEvent.click(within(visitor).getByRole("checkbox"));
+    expect(report).toHaveTextContent("Asistentes: 3 personas");
+    expect(report).toHaveTextContent("Miembros: 1");
+    expect(report).toHaveTextContent("Visitantes: 1");
+    await screen.findByText("Asistencia registrada.");
   });
 
   it("shows age indicators next to the corresponding names in the printable list", () => {
@@ -228,12 +259,15 @@ describe("AttendanceClient", () => {
     expect(screen.getByText("Directorio")).toBeInTheDocument();
     expect(screen.getByText("Asistentes: 1", { selector: "span" })).toBeInTheDocument();
     expect(screen.getByText("Total: 3")).toBeInTheDocument();
+    expect(screen.getByLabelText("Porcentaje de asistencia")).toHaveTextContent("33%");
+    expect(screen.getByLabelText("Porcentaje de asistencia").nextElementSibling).toHaveTextContent("Total: 3");
 
     const checkboxes = screen.getAllByRole("checkbox");
     expect(checkboxes).toHaveLength(3);
 
     fireEvent.click(screen.getAllByRole("checkbox")[1]);
     expect(screen.getByText("Asistentes: 2", { selector: "span" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Porcentaje de asistencia")).toHaveTextContent("67%");
     expect(screen.getByText("Registrando asistencia...")).toBeInTheDocument();
 
     await waitFor(() => {
@@ -244,6 +278,7 @@ describe("AttendanceClient", () => {
 
     fireEvent.click(screen.getAllByRole("checkbox")[0]);
     expect(screen.getByText("Asistentes: 1", { selector: "span" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Porcentaje de asistencia")).toHaveTextContent("33%");
     expect(screen.getByText("Quitando asistencia...")).toBeInTheDocument();
 
     await waitFor(() => {
@@ -277,6 +312,7 @@ describe("AttendanceClient", () => {
 
     expect(screen.getAllByRole("checkbox")[0]).not.toBeChecked();
     expect(screen.queryByText(/^Asistentes:/, { selector: "span" })).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Porcentaje de asistencia")).toHaveTextContent("0%");
   });
 
   it("keeps checked people first and sorts each group by first name", async () => {
@@ -373,6 +409,7 @@ describe("AttendanceClient", () => {
       Array.from(container.querySelectorAll("label p.font-semibold")).map((person) => person.textContent),
     ).toEqual(["Carla Rivas", "Luis Mora"]);
     expect(screen.queryByText(/^Total:/)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Porcentaje de asistencia")).not.toBeInTheDocument();
     expect(screen.queryByText("Ana Perez")).not.toBeInTheDocument();
     expect(screen.getByText("Asistentes")).toBeInTheDocument();
   });
@@ -393,6 +430,7 @@ describe("AttendanceClient", () => {
     const input = screen.getByPlaceholderText("por cédula, nombre o apellido... (mínimo 3 caracteres)");
 
     fireEvent.change(input, { target: { value: "an" } });
+    expect(screen.queryByLabelText("Porcentaje de asistencia")).not.toBeInTheDocument();
     expect(screen.getByText("Escribe al menos 3 caracteres para activar el filtro.")).toBeInTheDocument();
     expect(screen.getByText("Ana Perez")).toBeInTheDocument();
     expect(screen.getByText("Luis Mora")).toBeInTheDocument();
