@@ -20,10 +20,15 @@ Para destacar las fechas con asistencia en el calendario, ejecuta
 [`db/attendance_dates.sql`](db/attendance_dates.sql) en el editor SQL de Supabase antes de desplegar.
 La vista respeta las políticas RLS de `attendance_logs`.
 
+El buscador de personas ignora los acentos en nombres, apellidos y cédulas.
+La letra ñ se distingue de la n y el filtro se activa con tres caracteres.
+
 En escritorio, el botón **Imprimir** junto al contador de asistentes abre el
 diálogo de impresión del navegador. Selecciona «Guardar como PDF» para guardar
 el listado completo de asistentes de la fecha elegida; la búsqueda no lo filtra.
 El listado identifica a bebés, niños y adolescentes junto a sus nombres.
+También muestra los totales de asistentes registrados como miembros y visitantes;
+los líderes se cuentan en el total general.
 El botón se habilita cuando hay asistentes y no hay cambios pendientes de guardar.
 El nombre sugerido para el PDF incluye la fecha de asistencia (por ejemplo,
 `Asistencia-Ararat-2026-07-15.pdf`); el navegador controla el nombre final.
