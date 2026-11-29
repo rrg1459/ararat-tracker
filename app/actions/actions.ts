@@ -99,7 +99,8 @@ export async function registerPerson(formData: FormData): Promise<RegisterPerson
     return { success: false, error: message };
   }
 
-  if (user && !isSuperadmin) {
+  // if (user && !isSuperadmin) {
+  if (user) {
     const { error: attendanceError } = await supabase.from("attendance_logs").insert({
       person_id: person.id,
       created_at: new Date().toISOString().split("T")[0],

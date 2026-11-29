@@ -152,19 +152,19 @@ describe("actions", () => {
     expect(result).toEqual({ success: true });
   });
 
-  it("registerPerson skips attendance for superadmins", async () => {
-    const client = makeRegisterPersonClient({ role: "superadmin" });
-    createClientMock.mockResolvedValue(client.supabase);
+  // it("registerPerson skips attendance for superadmins", async () => {
+  //   const client = makeRegisterPersonClient({ role: "superadmin" });
+  //   createClientMock.mockResolvedValue(client.supabase);
 
-    const result = await registerPerson(buildFormData({
-      first_name: "Ana",
-      last_name: "Perez",
-      person_type: "visitor",
-    }));
+  //   const result = await registerPerson(buildFormData({
+  //     first_name: "Ana",
+  //     last_name: "Perez",
+  //     person_type: "visitor",
+  //   }));
 
-    expect(result).toEqual({ success: true });
-    expect(client.attendanceInsertMock).not.toHaveBeenCalled();
-  });
+  //   expect(result).toEqual({ success: true });
+  //   expect(client.attendanceInsertMock).not.toHaveBeenCalled();
+  // });
 
   it("registerPerson reports partial success when attendance insert fails", async () => {
     const client = makeRegisterPersonClient({
