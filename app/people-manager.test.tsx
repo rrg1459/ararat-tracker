@@ -379,6 +379,48 @@ describe("PeopleManager", () => {
     expect(screen.getByTestId("birth-date-picker")).toHaveValue("");
   });
 
+  it("sets accepted_jesus automatically when creating a member", async () => {
+    const user = userEvent.setup();
+    const { container } = render(<PeopleManager initialPeople={[]} />);
+
+    await user.selectOptions(getSelectByName("person_type"), "member");
+
+    const acceptedJesus = screen.getByRole("checkbox", { name: "Aceptó a Jesús" });
+    expect(acceptedJesus).toBeChecked();
+    expect(acceptedJesus).toBeDisabled();
+
+    const form = container.querySelector("form") as HTMLFormElement;
+    await act(async () => {
+      await getFormAction(form)(new FormData(form));
+    });
+
+    const submittedFormData = registerPersonMock.mock.calls[0][0] as FormData;
+    expect(submittedFormData.get("accepted_jesus")).toBe("on");
+  });
+
+  it("sets accepted_jesus automatically when editing a member", async () => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <PeopleManager
+        initialPeople={[makePerson({ person_type: "member", accepted_jesus: false })]}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Editar" }));
+
+    const acceptedJesus = screen.getByRole("checkbox", { name: "Aceptó a Jesús" });
+    expect(acceptedJesus).toBeChecked();
+    expect(acceptedJesus).toBeDisabled();
+
+    const form = container.querySelector("form") as HTMLFormElement;
+    await act(async () => {
+      await getFormAction(form)(new FormData(form));
+    });
+
+    const submittedFormData = updatePersonMock.mock.calls[0][1] as FormData;
+    expect(submittedFormData.get("accepted_jesus")).toBe("on");
+  });
+
   it("shows a registration error and keeps the form values when creation fails", async () => {
     const user = userEvent.setup();
     registerPersonMock.mockResolvedValue({
@@ -465,7 +507,6 @@ describe("PeopleManager", () => {
     await user.type(getInputByName("first_name"), "Alex");
     await user.type(getInputByName("last_name"), "Perez");
     await user.selectOptions(getSelectByName("person_type"), "member");
-    await user.click(screen.getByRole("checkbox", { name: "Aceptó a Jesús" }));
 
     const birthDate = new Date();
     birthDate.setFullYear(birthDate.getFullYear() - 16);

@@ -225,12 +225,31 @@ describe("actions", () => {
         first_name: "Luis",
         last_name: "Ramirez",
         person_type: "member",
+        accepted_jesus: true,
       }),
     );
     expect(eqMock).toHaveBeenCalledWith("id", "person-1");
     expect(updateMock.mock.calls[0][0]).not.toHaveProperty("first_visit_date");
     expect(revalidatePathMock).toHaveBeenCalledWith("/");
     expect(result).toEqual({ success: true });
+  });
+
+  it("registerPerson marks members as having accepted Jesus", async () => {
+    const client = makeRegisterPersonClient();
+    createClientMock.mockResolvedValue(client.supabase);
+
+    await registerPerson(buildFormData({
+      first_name: "Ana",
+      last_name: "Perez",
+      person_type: "member",
+    }));
+
+    expect(client.personInsertMock).toHaveBeenCalledWith([
+      expect.objectContaining({
+        person_type: "member",
+        accepted_jesus: true,
+      }),
+    ]);
   });
 
   it("updatePerson saves the supplied first visit date for a first-time visitor", async () => {

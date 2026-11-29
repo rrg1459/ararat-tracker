@@ -55,7 +55,7 @@ export async function registerPerson(formData: FormData): Promise<RegisterPerson
   const wantsToBeVisited = formData.get("wants_to_be_visited") === "on";
   const wantsBibleStudies = formData.get("wants_bible_studies") === "on";
   const isNewInArea = formData.get("is_new_in_area") === "on";
-  const acceptedJesus = formData.get("accepted_jesus") === "on";
+  const acceptedJesus = personType === "member" || formData.get("accepted_jesus") === "on";
   const receivedHolySpirit = formData.get("received_holy_spirit") === "on";
 
   const idNumber = rawIdNumber && rawIdNumber.trim() !== ""
@@ -141,7 +141,7 @@ export async function updatePerson(id: string, formData: FormData): Promise<{ su
   const wantsToBeVisited = formData.get("wants_to_be_visited") === "on";
   const wantsBibleStudies = formData.get("wants_bible_studies") === "on";
   const isNewInArea = formData.get("is_new_in_area") === "on";
-  const acceptedJesus = formData.get("accepted_jesus") === "on";
+  const acceptedJesus = personType === "member" || formData.get("accepted_jesus") === "on";
   const receivedHolySpirit = formData.get("received_holy_spirit") === "on";
 
   const idNumber = rawIdNumber && rawIdNumber.trim() !== ""

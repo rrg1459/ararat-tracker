@@ -79,10 +79,20 @@ export default function PeopleManager({ initialPeople, rangeMember, rangeLeader 
   }
 
   const handleCheckboxChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setCheckboxes({
-      ...checkboxes,
+    setCheckboxes((currentCheckboxes) => ({
+      ...currentCheckboxes,
       [e.target.name]: e.target.checked,
-    });
+    }));
+  };
+
+  const handlePersonTypeChange = (nextPersonType: string) => {
+    setPersonType(nextPersonType);
+    if (nextPersonType === "member") {
+      setCheckboxes((currentCheckboxes) => ({
+        ...currentCheckboxes,
+        accepted_jesus: true,
+      }));
+    }
   };
 
   const calculateAge = (birthDate: Date | null): number | null => {
@@ -200,6 +210,10 @@ export default function PeopleManager({ initialPeople, rangeMember, rangeLeader 
       }
     });
 
+    if (personType === "member") {
+      formData.set("accepted_jesus", "on");
+    }
+
     if (checkboxes.is_first_time_visitor) {
       formData.set("first_visit_date", format(new Date(), "yyyy-MM-dd"));
     } else {
@@ -272,7 +286,7 @@ export default function PeopleManager({ initialPeople, rangeMember, rangeLeader 
         wants_to_be_visited: person.wants_to_be_visited || false,
         wants_bible_studies: person.wants_bible_studies || false,
         is_new_in_area: person.is_new_in_area || false,
-        accepted_jesus: person.accepted_jesus || false,
+        accepted_jesus: person.person_type === "member" || person.accepted_jesus || false,
         received_holy_spirit: person.received_holy_spirit || false,
       });
 
@@ -396,7 +410,7 @@ export default function PeopleManager({ initialPeople, rangeMember, rangeLeader 
                 name="person_type"
                 required
                 value={personType}
-                onChange={(e) => setPersonType(e.target.value)}
+                onChange={(e) => handlePersonTypeChange(e.target.value)}
                 className="w-full p-2 rounded-md border border-zinc-300 bg-zinc-50 text-zinc-900 dark:bg-zinc-700 dark:text-zinc-100 focus:outline-blue-500"
               >
                 <option value="visitor">Visitante</option>
@@ -482,7 +496,8 @@ export default function PeopleManager({ initialPeople, rangeMember, rangeLeader 
                     name={item.name}
                     checked={checkboxes[item.name]}
                     onChange={handleCheckboxChange}
-                    className="mt-0.5 w-4 h-4 text-blue-600 rounded-sm border-zinc-300 focus:ring-blue-500"
+                    disabled={item.name === "accepted_jesus" && personType === "member"}
+                    className="mt-0.5 w-4 h-4 text-blue-600 rounded-sm border-zinc-300 focus:ring-blue-500 disabled:cursor-not-allowed"
                   />
                   <span>{item.label}</span>
                 </label>
