@@ -104,7 +104,7 @@ describe("AttendanceClient", () => {
   });
 
   it("prints all attendees for the selected date, independently of the search", () => {
-    const print = vi.spyOn(window, "print").mockImplementation(() => {});
+    const print = vi.spyOn(window, "print").mockImplementation(() => { });
     try {
       const { container } = render(
         <AttendanceClient
@@ -193,7 +193,7 @@ describe("AttendanceClient", () => {
   it("uses the attendance date in the print title and restores the original title", () => {
     const originalTitle = document.title;
     document.title = "Título original";
-    const print = vi.spyOn(window, "print").mockImplementation(() => {});
+    const print = vi.spyOn(window, "print").mockImplementation(() => { });
     try {
       const props = {
         people: makePeople(),
