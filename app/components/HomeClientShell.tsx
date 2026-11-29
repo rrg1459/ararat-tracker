@@ -76,7 +76,7 @@ export default function HomeClientShell({
 
   return (
     <>
-      <header className="max-w-5xl mx-auto mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <header className={`max-w-5xl mx-auto mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 ${currentView === "attendance" ? "print:hidden" : ""}`}>
         <div className="flex items-center gap-4 justify-start min-w-0">
           <AraratLogo size={60} priority />
           <div className="min-w-0 flex flex-col justify-center">
@@ -156,7 +156,7 @@ export default function HomeClientShell({
         </div>
       </header>
 
-      <div className="max-w-5xl mx-auto">
+      <div className={`max-w-5xl mx-auto ${currentView === "attendance" ? "print:max-w-none" : ""}`}>
         {isPending ? (
           <div className="flex flex-col items-center justify-center py-12 gap-3">
             <span className="w-8 h-8 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />

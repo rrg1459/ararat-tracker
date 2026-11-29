@@ -1,12 +1,13 @@
 // AttendanceClient.tsx
 "use client";
 
-import { useEffect, useState, useTransition } from "react"; // 1. Importamos useTransition
+import { useEffect, useRef, useState, useTransition } from "react"; // 1. Importamos useTransition
 import { setAttendance } from "../actions/actions";
 import { getRoleBadge } from "../utils/person-role-badge";
 import PersonSearch, { filterPeopleBySearch, isPersonSearchActive } from "../components/PersonSearch";
 import DatePicker, { registerLocale } from "react-datepicker";
 import { useRouter } from "next/navigation";
+import AraratLogo from "../components/AraratLogo";
 
 import "react-datepicker/dist/react-datepicker.css";
 import { es } from "date-fns/locale";
@@ -31,6 +32,28 @@ interface AttendanceClientProps {
   attendanceDates: string[];
 }
 
+function AgeBadges({ lastName }: { lastName: string }) {
+  return (
+    <>
+      {lastName.includes("(B)") && (
+        <span className="bg-sky-100 text-sky-800 dark:bg-sky-900/30 dark:text-sky-400 text-[10px] px-2 py-0.5 rounded-full font-medium inline-flex items-center gap-0.5 print:ml-1 print:text-black">
+          Bebé 👶
+        </span>
+      )}
+      {lastName.includes("(N)") && (
+        <span className="bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-400 text-[10px] px-2 py-0.5 rounded-full font-medium inline-flex items-center gap-0.5 print:ml-1 print:text-black">
+          Niño 👦
+        </span>
+      )}
+      {lastName.includes("(A)") && (
+        <span className="bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-400 text-[10px] px-2 py-0.5 rounded-full font-medium inline-flex items-center gap-0.5 print:ml-1 print:text-black">
+          Adolescente 👱
+        </span>
+      )}
+    </>
+  );
+}
+
 export default function AttendanceClient({ people, initialLogs, currentDate, serverToday, attendanceDates }: AttendanceClientProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition(); // 2. Inicializamos el hook de transición
@@ -44,6 +67,22 @@ export default function AttendanceClient({ people, initialLogs, currentDate, ser
   const attendedIds = attendedIdsByDate[dateKey] ?? new Set(initialLogs.map((log) => log.person_id));
   const [pendingPersonIds, setPendingPersonIds] = useState<Set<string>>(new Set());
   const [message, setMessage] = useState("");
+  const printTitle = useRef<{ original: string; current: string } | null>(null);
+
+  useEffect(() => {
+    const restoreTitle = () => {
+      if (printTitle.current && document.title === printTitle.current.current) {
+        document.title = printTitle.current.original;
+      }
+      printTitle.current = null;
+    };
+
+    window.addEventListener("afterprint", restoreTitle);
+    return () => {
+      window.removeEventListener("afterprint", restoreTitle);
+      restoreTitle();
+    };
+  }, []);
 
   useEffect(() => {
     const localToday = format(new Date(), "yyyy-MM-dd");
@@ -70,6 +109,13 @@ export default function AttendanceClient({ people, initialLogs, currentDate, ser
 
   const hasRecords = isSelectedToday ? people.length > 0 : initialLogs.length > 0;
   const attendanceDateSet = new Set(attendanceDates);
+
+  function handlePrint() {
+    const title = `Asistencia-Ararat-${dateKey}`;
+    printTitle.current = { original: printTitle.current?.original ?? document.title, current: title };
+    document.title = title;
+    window.print();
+  }
 
   async function handleCheckboxChange(personId: string) {
     if (pendingPersonIds.has(personId)) {
@@ -138,6 +184,11 @@ export default function AttendanceClient({ people, initialLogs, currentDate, ser
   };
 
   const filteredPeople = filterPeopleBySearch(people, searchTerm);
+  const attendedPeople = people
+    .filter((person) => attendedIds.has(person.id))
+    .sort((first, second) =>
+      first.first_name.localeCompare(second.first_name, "es", { sensitivity: "base" })
+    );
 
   const visiblePeople = [
     ...(isSelectedToday
@@ -149,7 +200,8 @@ export default function AttendanceClient({ people, initialLogs, currentDate, ser
   );
 
   return (
-    <div className="max-w-3xl mx-auto bg-white p-6 rounded-xl shadow-xs border border-zinc-200 dark:bg-zinc-800 dark:border-zinc-700">
+    <div className="max-w-3xl mx-auto bg-white p-6 rounded-xl shadow-xs border border-zinc-200 dark:bg-zinc-800 dark:border-zinc-700 print:max-w-none print:border-0 print:p-0 print:shadow-none print:bg-white">
+      <div className="print:hidden">
 
       {/* Selector de fecha y botón de guardar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-100 dark:border-zinc-700 pb-6 mb-6">
@@ -220,12 +272,24 @@ export default function AttendanceClient({ people, initialLogs, currentDate, ser
 
           {/* Listado de personas */}
           <div className="flex flex-col gap-2">
-            {visiblePeople.length > 0 && (
+            {(visiblePeople.length > 0 || attendedIds.size > 0) && (
               <div className="flex items-center justify-between mb-2">
                 <h3 className="hidden sm:block text-sm font-semibold uppercase tracking-wider text-zinc-400">
                   {isSelectedToday ? "Directorio" : "Asistentes"}
                 </h3>
                 <div className="ml-auto flex items-center gap-2 sm:ml-0">
+                  <button
+                    type="button"
+                    onClick={handlePrint}
+                    disabled={attendedPeople.length === 0 || pendingPersonIds.size > 0}
+                    className="hidden lg:inline-flex items-center gap-2 rounded-md bg-emerald-600 px-3 py-2 text-sm font-bold text-white shadow-sm transition-colors hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                      <path d="M6 14h12v7H6zM18 12h.01" />
+                    </svg>
+                    Imprimir
+                  </button>
                   {attendedIds.size > 0 && (
                     <span className="text-sm font-medium bg-zinc-100 text-zinc-700 dark:bg-zinc-700 dark:text-zinc-200 px-2.5 py-0.5 rounded-full">
                       Asistentes: {attendedIds.size}
@@ -277,21 +341,7 @@ export default function AttendanceClient({ people, initialLogs, currentDate, ser
                       <div>
                         <p className="font-semibold text-sm text-zinc-800 dark:text-zinc-200 flex items-center gap-1 flex-wrap">
                           <span>{person.first_name} {person.last_name}</span>
-                          {person.last_name.includes("(B)") && (
-                            <span className="bg-sky-100 text-sky-800 dark:bg-sky-900/30 dark:text-sky-400 text-[10px] px-2 py-0.5 rounded-full font-medium flex items-center gap-0.5">
-                              Bebé 👶
-                            </span>
-                          )}
-                          {person.last_name.includes("(N)") && (
-                            <span className="bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-400 text-[10px] px-2 py-0.5 rounded-full font-medium flex items-center gap-0.5">
-                              Niño 👦
-                            </span>
-                          )}
-                          {person.last_name.includes("(A)") && (
-                            <span className="bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-400 text-[10px] px-2 py-0.5 rounded-full font-medium flex items-center gap-0.5">
-                              Adolescente 👱
-                            </span>
-                          )}
+                          <AgeBadges lastName={person.last_name} />
                         </p>
                         {person.notes?.trim() && (
                           <p className="text-xs text-amber-700 dark:text-amber-300 mt-1 whitespace-pre-wrap">
@@ -315,6 +365,38 @@ export default function AttendanceClient({ people, initialLogs, currentDate, ser
           </div>
         </>
       )}
+      </div>
+      <section className="hidden print:block print:text-black" aria-label="Listado de asistencia para imprimir">
+        <div className="flex items-center gap-4 border-b border-zinc-400 pb-4 mb-4">
+          <AraratLogo size={60} priority />
+          <div>
+            <h2 className="text-xl font-bold">Listado de asistencia</h2>
+            <p>Fecha: {selectedDate ? format(selectedDate, "dd/MM/yyyy") : dateKey}</p>
+            <p>Asistentes: {attendedPeople.length}</p>
+          </div>
+        </div>
+        <table className="w-full border-collapse text-sm">
+          <thead>
+            <tr className="border-b border-zinc-400 text-left">
+              <th className="py-2 pr-3">Nombre</th>
+              <th className="py-2 pr-3">Cédula</th>
+              <th className="py-2">Tipo</th>
+            </tr>
+          </thead>
+          <tbody>
+            {attendedPeople.map((person) => (
+              <tr key={person.id} className="border-b border-zinc-200 break-inside-avoid">
+                <td className="py-2 pr-3">
+                  {person.first_name} {person.last_name}
+                  <AgeBadges lastName={person.last_name} />
+                </td>
+                <td className="py-2 pr-3">{person.id_number || "No registrada"}</td>
+                <td className="py-2">{getRoleBadge(person.person_type).label}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
     </div>
   );
 }

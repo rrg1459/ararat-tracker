@@ -20,6 +20,14 @@ Para destacar las fechas con asistencia en el calendario, ejecuta
 [`db/attendance_dates.sql`](db/attendance_dates.sql) en el editor SQL de Supabase antes de desplegar.
 La vista respeta las políticas RLS de `attendance_logs`.
 
+En escritorio, el botón **Imprimir** junto al contador de asistentes abre el
+diálogo de impresión del navegador. Selecciona «Guardar como PDF» para guardar
+el listado completo de asistentes de la fecha elegida; la búsqueda no lo filtra.
+El listado identifica a bebés, niños y adolescentes junto a sus nombres.
+El botón se habilita cuando hay asistentes y no hay cambios pendientes de guardar.
+El nombre sugerido para el PDF incluye la fecha de asistencia (por ejemplo,
+`Asistencia-Ararat-2026-07-15.pdf`); el navegador controla el nombre final.
+
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.

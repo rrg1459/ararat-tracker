@@ -76,7 +76,7 @@ export default async function Home({
   };
 
   return (
-    <div className="min-h-screen bg-zinc-50 p-6 md:p-12 dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100">
+    <div className={`min-h-screen bg-zinc-50 p-6 md:p-12 dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 ${currentView === "attendance" ? "print:min-h-0 print:bg-white print:p-0 print:text-black" : ""}`}>
       <HomeClientShell
         currentView={currentView}
         currentDate={currentDate}

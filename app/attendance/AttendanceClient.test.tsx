@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { setAttendanceMock, getRoleBadgeMock, pushMock, replaceMock, registerLocaleMock } = vi.hoisted(() => ({
@@ -16,6 +16,10 @@ vi.mock("../actions/actions", () => ({
 
 vi.mock("../utils/person-role-badge", () => ({
   getRoleBadge: getRoleBadgeMock,
+}));
+
+vi.mock("../components/AraratLogo", () => ({
+  default: () => <span role="img" aria-label="Logo Iglesia Ararat" />,
 }));
 
 vi.mock("next/navigation", () => ({
@@ -99,6 +103,113 @@ describe("AttendanceClient", () => {
     }));
   });
 
+  it("prints all attendees for the selected date, independently of the search", () => {
+    const print = vi.spyOn(window, "print").mockImplementation(() => {});
+    try {
+      const { container } = render(
+        <AttendanceClient
+          people={makePeople()}
+          initialLogs={[{ person_id: "p1" }, { person_id: "p2" }]}
+          currentDate="2026-07-15"
+          serverToday={toDateString(new Date())}
+          attendanceDates={[]}
+        />,
+      );
+
+      fireEvent.change(screen.getByRole("textbox", { name: "Buscar Persona" }), { target: { value: "ana" } });
+      const button = screen.getByRole("button", { name: "Imprimir" });
+      expect(button).toHaveClass("hidden", "lg:inline-flex");
+      fireEvent.click(button);
+      expect(print).toHaveBeenCalledOnce();
+
+      const report = container.querySelector("section[aria-label='Listado de asistencia para imprimir']") as HTMLElement;
+      expect(report).toHaveClass("hidden", "print:block");
+      expect(within(report).getByRole("img", { name: "Logo Iglesia Ararat", hidden: true })).toBeInTheDocument();
+      expect(report).toHaveTextContent("Fecha: 15/07/2026");
+      expect(report).toHaveTextContent("Asistentes: 2");
+      expect(report).toHaveTextContent("Ana Perez");
+      expect(report).toHaveTextContent("Luis Mora");
+      expect(report).not.toHaveTextContent("Carla Rivas");
+    } finally {
+      print.mockRestore();
+    }
+  });
+
+  it("shows age indicators next to the corresponding names in the printable list", () => {
+    const people = [
+      { ...makePeople()[0], last_name: "Perez (B)" },
+      { ...makePeople()[1], last_name: "Mora (N)" },
+      { ...makePeople()[2], last_name: "Rivas (A)" },
+      { id: "p4", id_number: null, first_name: "David", last_name: "Soto", person_type: "visitor", notes: null },
+    ];
+    const { container } = render(
+      <AttendanceClient
+        people={people}
+        initialLogs={people.map((person) => ({ person_id: person.id }))}
+        currentDate="2026-07-15"
+        serverToday={toDateString(new Date())}
+        attendanceDates={[]}
+      />,
+    );
+
+    const rows = Array.from(container.querySelectorAll<HTMLTableRowElement>("section[aria-label='Listado de asistencia para imprimir'] tbody tr"));
+    expect(rows.find((row) => row.textContent?.includes("Ana Perez"))?.cells[0]).toHaveTextContent("Bebé 👶");
+    expect(rows.find((row) => row.textContent?.includes("Luis Mora"))?.cells[0]).toHaveTextContent("Niño 👦");
+    expect(rows.find((row) => row.textContent?.includes("Carla Rivas"))?.cells[0]).toHaveTextContent("Adolescente 👱");
+    expect(rows.find((row) => row.textContent?.includes("David Soto"))?.cells[0]).toHaveTextContent(/^David Soto$/);
+  });
+
+  it("uses the attendance date in the print title and restores the original title", () => {
+    const originalTitle = document.title;
+    document.title = "Título original";
+    const print = vi.spyOn(window, "print").mockImplementation(() => {});
+    try {
+      const props = {
+        people: makePeople(),
+        initialLogs: [{ person_id: "p1" }],
+        currentDate: "2026-07-15",
+        serverToday: toDateString(new Date()),
+        attendanceDates: [],
+      };
+      const { rerender, unmount } = render(<AttendanceClient {...props} />);
+
+      fireEvent.click(screen.getByRole("button", { name: "Imprimir" }));
+      expect(document.title).toBe("Asistencia-Ararat-2026-07-15");
+      fireEvent(window, new Event("afterprint"));
+      expect(document.title).toBe("Título original");
+
+      rerender(<AttendanceClient {...props} currentDate="2026-07-16" />);
+      fireEvent.click(screen.getByRole("button", { name: "Imprimir" }));
+      expect(document.title).toBe("Asistencia-Ararat-2026-07-16");
+      unmount();
+      expect(document.title).toBe("Título original");
+    } finally {
+      print.mockRestore();
+      document.title = originalTitle;
+    }
+  });
+
+  it("prevents printing while an attendance change is being saved", async () => {
+    let finishSave!: (result: { success: boolean }) => void;
+    setAttendanceMock.mockReturnValueOnce(new Promise((resolve) => { finishSave = resolve; }));
+    const todayString = toDateString(new Date());
+    render(
+      <AttendanceClient
+        people={makePeople()}
+        initialLogs={[]}
+        currentDate={todayString}
+        serverToday={todayString}
+        attendanceDates={[]}
+      />,
+    );
+
+    expect(screen.getByRole("button", { name: "Imprimir" })).toBeDisabled();
+    fireEvent.click(screen.getAllByRole("checkbox")[0]);
+    expect(screen.getByRole("button", { name: "Imprimir" })).toBeDisabled();
+    await act(async () => finishSave({ success: true }));
+    expect(screen.getByRole("button", { name: "Imprimir" })).toBeEnabled();
+  });
+
   it("saves and removes attendance immediately when a person is toggled", async () => {
     const todayString = toDateString(new Date());
 
@@ -115,31 +226,31 @@ describe("AttendanceClient", () => {
     expect(screen.getByText("Guardado automático")).toBeInTheDocument();
     expect(screen.getByText("Los cambios se guardan automáticamente")).toBeInTheDocument();
     expect(screen.getByText("Directorio")).toBeInTheDocument();
-    expect(screen.getByText("Asistentes: 1")).toBeInTheDocument();
+    expect(screen.getByText("Asistentes: 1", { selector: "span" })).toBeInTheDocument();
     expect(screen.getByText("Total: 3")).toBeInTheDocument();
 
     const checkboxes = screen.getAllByRole("checkbox");
     expect(checkboxes).toHaveLength(3);
 
     fireEvent.click(screen.getAllByRole("checkbox")[1]);
-    expect(screen.getByText("Asistentes: 2")).toBeInTheDocument();
+    expect(screen.getByText("Asistentes: 2", { selector: "span" })).toBeInTheDocument();
     expect(screen.getByText("Registrando asistencia...")).toBeInTheDocument();
 
     await waitFor(() => {
       expect(setAttendanceMock).toHaveBeenCalledWith(todayString, "p3", true);
     });
 
-    expect(screen.getByText("Asistencia registrada.")).toBeInTheDocument();
+    expect(await screen.findByText("Asistencia registrada.")).toBeInTheDocument();
 
     fireEvent.click(screen.getAllByRole("checkbox")[0]);
-    expect(screen.getByText("Asistentes: 1")).toBeInTheDocument();
+    expect(screen.getByText("Asistentes: 1", { selector: "span" })).toBeInTheDocument();
     expect(screen.getByText("Quitando asistencia...")).toBeInTheDocument();
 
     await waitFor(() => {
       expect(setAttendanceMock).toHaveBeenLastCalledWith(todayString, "p1", false);
     });
 
-    expect(screen.getByText("Asistencia eliminada.")).toBeInTheDocument();
+    expect(await screen.findByText("Asistencia eliminada.")).toBeInTheDocument();
   });
 
   it("reverts the selection and shows an error when saving fails", async () => {
@@ -158,14 +269,14 @@ describe("AttendanceClient", () => {
 
     const checkbox = screen.getAllByRole("checkbox")[0];
     fireEvent.click(checkbox);
-    expect(screen.getByText("Asistentes: 1")).toBeInTheDocument();
+    expect(screen.getByText("Asistentes: 1", { selector: "span" })).toBeInTheDocument();
 
     await waitFor(() => {
       expect(screen.getByText("Error al actualizar asistencia: database unavailable")).toBeInTheDocument();
     });
 
     expect(screen.getAllByRole("checkbox")[0]).not.toBeChecked();
-    expect(screen.queryByText(/^Asistentes:/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/^Asistentes:/, { selector: "span" })).not.toBeInTheDocument();
   });
 
   it("keeps checked people first and sorts each group by first name", async () => {
@@ -256,8 +367,8 @@ describe("AttendanceClient", () => {
     expect(screen.getByText("Solo consulta")).toBeInTheDocument();
     expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
 
-    expect(screen.getByText("Luis Mora")).toBeInTheDocument();
-    expect(screen.getByText("Asistentes: 2")).toBeInTheDocument();
+    expect(screen.getByText("Luis Mora", { selector: "span" })).toBeInTheDocument();
+    expect(screen.getByText("Asistentes: 2", { selector: "span" })).toBeInTheDocument();
     expect(
       Array.from(container.querySelectorAll("label p.font-semibold")).map((person) => person.textContent),
     ).toEqual(["Carla Rivas", "Luis Mora"]);
@@ -289,7 +400,7 @@ describe("AttendanceClient", () => {
     fireEvent.change(input, { target: { value: "ana" } });
 
     expect(screen.getByText("Resultados: 1")).toBeInTheDocument();
-    expect(screen.queryByText("Asistentes: 0")).not.toBeInTheDocument();
+    expect(screen.queryByText("Asistentes: 0", { selector: "span" })).not.toBeInTheDocument();
     expect(screen.getByText("Ana Perez")).toBeInTheDocument();
     expect(screen.queryByText("Luis Mora")).not.toBeInTheDocument();
   });
