@@ -260,7 +260,9 @@ describe("AttendanceClient", () => {
     expect(screen.getByText("Asistentes: 1", { selector: "span" })).toBeInTheDocument();
     expect(screen.getByText("Total: 3")).toBeInTheDocument();
     expect(screen.getByLabelText("Porcentaje de asistencia")).toHaveTextContent("33%");
-    expect(screen.getByLabelText("Porcentaje de asistencia").nextElementSibling).toHaveTextContent("Total: 3");
+    const attendanceCount = screen.getByLabelText("Porcentaje de asistencia").nextElementSibling;
+    expect(attendanceCount).toHaveTextContent("Asistentes: 1");
+    expect(attendanceCount?.nextElementSibling).toHaveTextContent("Total: 3");
 
     const checkboxes = screen.getAllByRole("checkbox");
     expect(checkboxes).toHaveLength(3);
@@ -441,6 +443,30 @@ describe("AttendanceClient", () => {
     expect(screen.queryByText("Asistentes: 0", { selector: "span" })).not.toBeInTheDocument();
     expect(screen.getByText("Ana Perez")).toBeInTheDocument();
     expect(screen.queryByText("Luis Mora")).not.toBeInTheDocument();
+  });
+
+  it("finds attendees with and without accents in their names", () => {
+    const today = toDateString(new Date());
+    const people = [
+      { ...makePeople()[0], first_name: "José" },
+      { ...makePeople()[1], first_name: "Jose" },
+      makePeople()[2],
+    ];
+    render(
+      <AttendanceClient
+        people={people}
+        initialLogs={[]}
+        currentDate={today}
+        serverToday={today}
+        attendanceDates={[]}
+      />,
+    );
+
+    fireEvent.change(screen.getByRole("textbox", { name: "Buscar Persona" }), { target: { value: "jose" } });
+    expect(screen.getByText("José Perez")).toBeInTheDocument();
+    expect(screen.getByText("Jose Mora")).toBeInTheDocument();
+    expect(screen.queryByText("Carla Rivas")).not.toBeInTheDocument();
+    expect(screen.getByText("Resultados: 2")).toBeInTheDocument();
   });
 
   it("navigates to selected date on date picker change", () => {

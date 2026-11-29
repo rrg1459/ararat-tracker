@@ -11,7 +11,12 @@ interface SearchablePerson {
 }
 
 export function isPersonSearchActive(searchTerm: string): boolean {
-  return searchTerm.trim().length >= MIN_SEARCH_LENGTH;
+  return searchTerm.trim().normalize("NFC").length >= MIN_SEARCH_LENGTH;
+}
+
+function normalizeSearch(value: string): string {
+  // La ñ es una letra distinta de la n, no una vocal acentuada.
+  return value.toLowerCase().normalize("NFD").replace(/n\u0303/g, "ñ").replace(/[\u0300-\u036f]/g, "");
 }
 
 export function filterPeopleBySearch<T extends SearchablePerson>(people: T[], searchTerm: string): T[] {
@@ -19,17 +24,17 @@ export function filterPeopleBySearch<T extends SearchablePerson>(people: T[], se
     return people;
   }
 
-  const term = searchTerm.toLowerCase();
+  const term = normalizeSearch(searchTerm);
   return people.filter((person) =>
-    person.first_name.toLowerCase().includes(term) ||
-    person.last_name.toLowerCase().includes(term) ||
-    (person.id_number || "").toLowerCase().includes(term)
+    normalizeSearch(person.first_name).includes(term) ||
+    normalizeSearch(person.last_name).includes(term) ||
+    normalizeSearch(person.id_number || "").includes(term)
   );
 }
 
 export default function PersonSearch({ value, onChange }: { value: string; onChange: (value: string) => void }) {
   const inputId = useId();
-  const length = value.trim().length;
+  const length = value.trim().normalize("NFC").length;
 
   return (
     <div className="mb-6">
