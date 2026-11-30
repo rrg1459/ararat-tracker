@@ -28,6 +28,7 @@ vi.mock("react-datepicker", () => ({
     className,
     placeholderText,
     locale,
+    dayClassName,
   }: {
     selected: Date | null;
     onChange: (date: Date | null) => void;
@@ -35,10 +36,13 @@ vi.mock("react-datepicker", () => ({
     className?: string;
     placeholderText?: string;
     locale?: string;
+    dayClassName?: (date: Date) => string;
   }) => (
     <input
       data-testid="birth-date-picker"
       data-locale={locale}
+      data-weekend-class={dayClassName?.(new Date(2026, 6, 19))}
+      data-weekday-class={dayClassName?.(new Date(2026, 6, 15))}
       type="date"
       required={required}
       className={className}
@@ -155,6 +159,8 @@ describe("PeopleManager", () => {
     expect(screen.getByText("Personas Registradas (0)")).toBeInTheDocument();
     expect(screen.getByText("No hay personas registradas aún.")).toBeInTheDocument();
     expect(screen.getByTestId("birth-date-picker")).toHaveAttribute("data-locale", "es");
+    expect(screen.getByTestId("birth-date-picker")).toHaveAttribute("data-weekend-class", "weekend-day");
+    expect(screen.getByTestId("birth-date-picker")).toHaveAttribute("data-weekday-class", "");
   });
 
   it("toggles the registration form on mobile without losing its contents", () => {

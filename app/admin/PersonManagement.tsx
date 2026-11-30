@@ -119,10 +119,10 @@ export default function PersonManagement({
       setPeopleList((prev) => prev.map((person) => (
         person.id === personId
           ? {
-              ...person,
-              first_visit_date: firstVisitDate || null,
-              baptized_at: baptizedAt || null,
-            }
+            ...person,
+            first_visit_date: firstVisitDate || null,
+            baptized_at: baptizedAt || null,
+          }
           : person
       )));
       setEditingDatesId(null);
@@ -268,6 +268,9 @@ export default function PersonManagement({
                                 dropdownMode="select"
                                 customInput={<input inputMode="none" />}
                                 maxDate={new Date()}
+                                dayClassName={(date) =>
+                                  date.getDay() === 0 || date.getDay() === 6 ? "weekend-day" : ""
+                                }
                                 isClearable
                                 aria-label="Primera visita"
                                 className="w-full rounded border border-zinc-300 bg-white px-2 py-1 text-zinc-900 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100"
@@ -286,6 +289,9 @@ export default function PersonManagement({
                                 dropdownMode="select"
                                 customInput={<input inputMode="none" />}
                                 maxDate={new Date()}
+                                dayClassName={(date) =>
+                                  date.getDay() === 0 || date.getDay() === 6 ? "weekend-day" : ""
+                                }
                                 isClearable
                                 aria-label="Bautizado el"
                                 className="w-full rounded border border-zinc-300 bg-white px-2 py-1 text-zinc-900 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100"

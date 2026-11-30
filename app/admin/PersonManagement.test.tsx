@@ -27,15 +27,21 @@ vi.mock("react-datepicker", () => ({
     onChange,
     customInput,
     "aria-label": ariaLabel,
+    dayClassName,
   }: {
     selected: Date | null;
     onChange: (date: Date | null) => void;
-    customInput?: React.ReactElement<{ inputMode?: string }>;
+    customInput?: React.ReactElement<{
+      inputMode?: React.InputHTMLAttributes<HTMLInputElement>["inputMode"];
+    }>;
     "aria-label"?: string;
+    dayClassName?: (date: Date) => string;
   }) => (
     <input
       type="date"
       aria-label={ariaLabel}
+      data-weekend-class={dayClassName?.(new Date(2026, 6, 19))}
+      data-weekday-class={dayClassName?.(new Date(2026, 6, 15))}
       inputMode={customInput?.props.inputMode}
       value={selected ? `${selected.getFullYear()}-${String(selected.getMonth() + 1).padStart(2, "0")}-${String(selected.getDate()).padStart(2, "0")}` : ""}
       onChange={(event) => onChange(event.target.value ? new Date(`${event.target.value}T00:00:00`) : null)}
@@ -280,6 +286,10 @@ describe("PersonManagement", () => {
     expect(screen.getByText("Bautizado el: 2025-08-20")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Editar fechas" }));
+    for (const label of ["Primera visita", "Bautizado el"]) {
+      expect(screen.getByLabelText(label)).toHaveAttribute("data-weekend-class", "weekend-day");
+      expect(screen.getByLabelText(label)).toHaveAttribute("data-weekday-class", "");
+    }
     await user.clear(screen.getByLabelText("Primera visita"));
     await user.click(screen.getByRole("button", { name: "Guardar" }));
 
