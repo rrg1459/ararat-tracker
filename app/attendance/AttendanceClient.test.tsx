@@ -259,7 +259,7 @@ describe("AttendanceClient", () => {
     expect(screen.getByText("Directorio")).toBeInTheDocument();
     expect(screen.getByText("Asistentes: 1", { selector: "span" })).toBeInTheDocument();
     expect(screen.getByText("Total: 3")).toBeInTheDocument();
-    expect(screen.getByLabelText("Porcentaje de asistencia")).toHaveTextContent("33%");
+    expect(screen.getByLabelText("Porcentaje de asistencia")).toHaveTextContent("33.3%");
     const attendanceCount = screen.getByLabelText("Porcentaje de asistencia").nextElementSibling;
     expect(attendanceCount).toHaveTextContent("Asistentes: 1");
     expect(attendanceCount?.nextElementSibling).toHaveTextContent("Total: 3");
@@ -269,7 +269,7 @@ describe("AttendanceClient", () => {
 
     fireEvent.click(screen.getAllByRole("checkbox")[1]);
     expect(screen.getByText("Asistentes: 2", { selector: "span" })).toBeInTheDocument();
-    expect(screen.getByLabelText("Porcentaje de asistencia")).toHaveTextContent("67%");
+    expect(screen.getByLabelText("Porcentaje de asistencia")).toHaveTextContent("66.7%");
     expect(screen.getByText("Registrando asistencia...")).toBeInTheDocument();
 
     await waitFor(() => {
@@ -280,7 +280,7 @@ describe("AttendanceClient", () => {
 
     fireEvent.click(screen.getAllByRole("checkbox")[0]);
     expect(screen.getByText("Asistentes: 1", { selector: "span" })).toBeInTheDocument();
-    expect(screen.getByLabelText("Porcentaje de asistencia")).toHaveTextContent("33%");
+    expect(screen.getByLabelText("Porcentaje de asistencia")).toHaveTextContent("33.3%");
     expect(screen.getByText("Quitando asistencia...")).toBeInTheDocument();
 
     await waitFor(() => {
@@ -313,7 +313,7 @@ describe("AttendanceClient", () => {
     const checkbox = screen.getAllByRole("checkbox")[0];
     fireEvent.click(checkbox);
     expect(screen.getByText("Asistentes: 1", { selector: "span" })).toBeInTheDocument();
-    expect(screen.getByLabelText("Porcentaje de asistencia")).toHaveTextContent("33%");
+    expect(screen.getByLabelText("Porcentaje de asistencia")).toHaveTextContent("33.3%");
 
     await waitFor(() => {
       expect(screen.getByText("Error al actualizar asistencia: database unavailable")).toBeInTheDocument();
@@ -322,6 +322,21 @@ describe("AttendanceClient", () => {
     expect(screen.getAllByRole("checkbox")[0]).not.toBeChecked();
     expect(screen.queryByText(/^Asistentes:/, { selector: "span" })).not.toBeInTheDocument();
     expect(screen.queryByLabelText("Porcentaje de asistencia")).not.toBeInTheDocument();
+  });
+
+  it("shows one decimal place when everyone attends", () => {
+    const todayString = toDateString(new Date());
+    render(
+      <AttendanceClient
+        people={makePeople()}
+        initialLogs={[{ person_id: "p1" }, { person_id: "p2" }, { person_id: "p3" }]}
+        currentDate={todayString}
+        serverToday={todayString}
+        attendanceDates={[]}
+      />,
+    );
+
+    expect(screen.getByLabelText("Porcentaje de asistencia")).toHaveTextContent("100.0%");
   });
 
   it("keeps checked people first and sorts each group by first name", async () => {
