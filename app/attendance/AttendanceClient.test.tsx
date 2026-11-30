@@ -288,6 +288,11 @@ describe("AttendanceClient", () => {
     });
 
     expect(await screen.findByText("Asistencia eliminada.")).toBeInTheDocument();
+
+    fireEvent.click(screen.getAllByRole("checkbox")[0]);
+    expect(screen.queryByLabelText("Porcentaje de asistencia")).not.toBeInTheDocument();
+    expect(await screen.findByText("Asistencia eliminada.")).toBeInTheDocument();
+    expect(setAttendanceMock).toHaveBeenLastCalledWith(todayString, "p3", false);
   });
 
   it("reverts the selection and shows an error when saving fails", async () => {
@@ -304,9 +309,11 @@ describe("AttendanceClient", () => {
       />,
     );
 
+    expect(screen.queryByLabelText("Porcentaje de asistencia")).not.toBeInTheDocument();
     const checkbox = screen.getAllByRole("checkbox")[0];
     fireEvent.click(checkbox);
     expect(screen.getByText("Asistentes: 1", { selector: "span" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Porcentaje de asistencia")).toHaveTextContent("33%");
 
     await waitFor(() => {
       expect(screen.getByText("Error al actualizar asistencia: database unavailable")).toBeInTheDocument();
@@ -314,7 +321,7 @@ describe("AttendanceClient", () => {
 
     expect(screen.getAllByRole("checkbox")[0]).not.toBeChecked();
     expect(screen.queryByText(/^Asistentes:/, { selector: "span" })).not.toBeInTheDocument();
-    expect(screen.getByLabelText("Porcentaje de asistencia")).toHaveTextContent("0%");
+    expect(screen.queryByLabelText("Porcentaje de asistencia")).not.toBeInTheDocument();
   });
 
   it("keeps checked people first and sorts each group by first name", async () => {

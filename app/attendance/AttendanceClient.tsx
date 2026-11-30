@@ -199,6 +199,8 @@ export default function AttendanceClient({ people, initialLogs, currentDate, ser
     first.first_name.localeCompare(second.first_name, "es", { sensitivity: "base" })
   );
 
+  const attendedPercentaje = visiblePeople.length > 0 ? Math.round((attendedPeople.length / visiblePeople.length) * 100) : 0;
+
   return (
     <div className="max-w-3xl mx-auto bg-white p-6 rounded-xl shadow-xs border border-zinc-200 dark:bg-zinc-800 dark:border-zinc-700 print:max-w-none print:border-0 print:p-0 print:shadow-none print:bg-white">
       <div className="print:hidden">
@@ -290,9 +292,9 @@ export default function AttendanceClient({ people, initialLogs, currentDate, ser
                       </svg>
                       Imprimir
                     </button>
-                    {isSelectedToday && searchTerm.trim().length === 0 && (
+                    {isSelectedToday && searchTerm.trim().length === 0 && attendedPercentaje > 0 && (
                       <span aria-label="Porcentaje de asistencia" className="text-xs sm:text-base font-bold bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300 px-2.5 py-0.5 rounded-full">
-                        {visiblePeople.length > 0 ? Math.round((attendedPeople.length / visiblePeople.length) * 100) : 0}%
+                        {attendedPercentaje}%
                       </span>
                     )}
                     {attendedIds.size > 0 && (
