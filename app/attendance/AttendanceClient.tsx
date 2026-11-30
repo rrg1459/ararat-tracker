@@ -291,7 +291,7 @@ export default function AttendanceClient({ people, initialLogs, currentDate, ser
                       Imprimir
                     </button>
                     {isSelectedToday && searchTerm.trim().length === 0 && (
-                      <span aria-label="Porcentaje de asistencia" className="text-base font-bold bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300 px-2.5 py-0.5 rounded-full">
+                      <span aria-label="Porcentaje de asistencia" className="text-sm font-bold bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300 px-2 py-0.5 rounded-full">
                         {visiblePeople.length > 0 ? Math.round((attendedPeople.length / visiblePeople.length) * 100) : 0}%
                       </span>
                     )}
