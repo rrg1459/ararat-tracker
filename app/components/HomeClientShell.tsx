@@ -106,7 +106,7 @@ export default function HomeClientShell({
               onClick={handleNavClick("/?view=attendance")}
               className="px-3 py-2 rounded-md font-semibold bg-green-700 text-white hover:bg-green-800 transition-colors text-center text-sm"
             >
-              Ir a Tomar asistencia
+              Tomar asistencia ⮠
             </Link>
           )}
 
@@ -115,9 +115,9 @@ export default function HomeClientShell({
               href="/?view=people"
               scroll={false}
               onClick={handleNavClick("/?view=people")}
-              className="px-3 py-2 rounded-md font-semibold bg-blue-700 text-white hover:bg-blue-800 transition-colors text-center text-sm"
+              className="px-3 py-2 rounded-md font-semibold bg-purple-700 text-white hover:bg-purple-800 transition-colors text-center text-sm"
             >
-              Ir a Gestión personas
+              Gestión de personas ⮠
             </Link>
           )}
 

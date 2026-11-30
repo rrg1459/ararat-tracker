@@ -43,7 +43,7 @@ En asistencia, gestión de personas y la pestaña **Personas** del panel adminis
 
 ### Registrar asistencia
 
-1. Abra la vista de asistencia; si está en personas, pulse **Ir a Tomar asistencia**.
+1. Abra la vista de asistencia; si está en personas, pulse **Tomar asistencia ⮠**.
 2. Seleccione la fecha de hoy.
 3. Busque por nombre, apellido o cédula; el filtro se activa con tres caracteres.
 4. Marque o desmarque las personas presentes.
@@ -68,7 +68,7 @@ El nombre sugerido incluye la fecha de asistencia, por ejemplo `Asistencia-Arara
 
 ### Registrar o editar una persona
 
-1. Pulse **Ir a Gestión personas**.
+1. Pulse **Gestión de personas ⮠**.
 2. Complete nombre, apellido y tipo de persona. La cédula y la fecha de nacimiento son opcionales, salvo que para registrar un líder se necesita la fecha de nacimiento.
 3. Añada los datos de contacto, necesidades y notas disponibles.
 4. Pulse **Guardar Persona**.

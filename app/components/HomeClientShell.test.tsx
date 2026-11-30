@@ -105,8 +105,8 @@ describe("HomeClientShell", () => {
     expect(screen.getByText("Ana Perez")).toBeInTheDocument();
     expect(screen.getByText("admin")).toBeInTheDocument();
 
-    expect(screen.getByRole("link", { name: "Ir a Gestión personas" })).toHaveAttribute("href", "/?view=people");
-    expect(screen.queryByRole("link", { name: "Tomar asistencia" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Gestión de personas ⮠" })).toHaveAttribute("href", "/?view=people");
+    expect(screen.queryByRole("link", { name: "Tomar asistencia ⮠" })).not.toBeInTheDocument();
 
     expect(screen.getByRole("link", { name: "Admin Icon" })).toHaveAttribute("href", "/admin");
     expect(screen.getByTestId("settings-modal")).toBeInTheDocument();
@@ -137,8 +137,8 @@ describe("HomeClientShell", () => {
       />,
     );
 
-    expect(screen.getByRole("link", { name: "Ir a Tomar asistencia" })).toHaveAttribute("href", "/?view=attendance");
-    expect(screen.queryByRole("link", { name: "Ir a Gestión personas" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Tomar asistencia ⮠" })).toHaveAttribute("href", "/?view=attendance");
+    expect(screen.queryByRole("link", { name: "Gestión de personas ⮠" })).not.toBeInTheDocument();
 
     expect(screen.queryByRole("link", { name: "Admin Icon" })).not.toBeInTheDocument();
     expect(screen.queryByTestId("settings-modal")).not.toBeInTheDocument();
@@ -157,7 +157,7 @@ describe("HomeClientShell", () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole("link", { name: "Ir a Gestión personas" }));
+    fireEvent.click(screen.getByRole("link", { name: "Gestión de personas ⮠" }));
 
     expect(pushMock).toHaveBeenCalledWith("/?view=people", { scroll: false });
   });
