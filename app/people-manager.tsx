@@ -448,7 +448,7 @@ export default function PeopleManager({ initialPeople, rangeMember, rangeLeader 
             </div>
             <div>
               <label className="block text-sm font-medium mb-1 text-zinc-700 dark:text-zinc-300">
-                Fecha de Nacimiento
+                Fecha de Nacimiento xxx
               </label>
               <DatePicker
                 selected={selectedDate}
@@ -456,6 +456,10 @@ export default function PeopleManager({ initialPeople, rangeMember, rangeLeader 
                 dateFormat="dd/MMM/yyyy"
                 placeholderText="Elige un día"
                 locale="es"
+                showMonthDropdown
+                showYearDropdown
+                dropdownMode="select"
+                customInput={<input inputMode="none" />}
                 maxDate={new Date()}
                 className="w-full p-2 rounded-md border border-zinc-300 bg-transparent focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium text-zinc-900 dark:text-zinc-100 dark:border-zinc-600 text-center"
               />
