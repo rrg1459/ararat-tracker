@@ -42,7 +42,7 @@ describe("AdminHeader", () => {
     expect(screen.getByText("Ana Perez")).toBeInTheDocument();
     expect(screen.getByText("superadmin")).toBeInTheDocument();
 
-    const homeLink = screen.getByRole("link", { name: "Gestión y Asistencia ⮠" });
+    const homeLink = screen.getByRole("link", { name: "Gestión y Asistencia" });
     expect(homeLink).toHaveAttribute("href", "/");
 
     expect(screen.getByRole("button", { name: "Salir" })).toBeInTheDocument();
@@ -61,7 +61,7 @@ describe("AdminHeader", () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole("link", { name: "Gestión y Asistencia ⮠" }));
+    fireEvent.click(screen.getByRole("link", { name: "Gestión y Asistencia" }));
 
     expect(onHomeClick).toHaveBeenCalledTimes(1);
   });

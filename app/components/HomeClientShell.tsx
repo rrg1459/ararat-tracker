@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { CornerDownLeft } from "lucide-react";
 import { type MouseEvent, useTransition } from "react";
 import AttendanceClient, { type Person } from "../attendance/AttendanceClient";
 import { logout } from "../actions/actions";
@@ -104,9 +105,9 @@ export default function HomeClientShell({
               href="/?view=attendance"
               scroll={false}
               onClick={handleNavClick("/?view=attendance")}
-              className="px-3 py-2 rounded-md font-semibold bg-green-700 text-white hover:bg-green-800 transition-colors text-center text-sm"
+              className="inline-flex items-center justify-center gap-1 px-2 sm:px-3 py-1.5 sm:py-2 rounded-md font-semibold bg-green-700 text-white hover:bg-green-800 transition-colors text-center text-xs sm:text-sm"
             >
-              Tomar asistencia ⮠
+              Tomar asistencia <CornerDownLeft size={16} className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
             </Link>
           )}
 
@@ -115,9 +116,9 @@ export default function HomeClientShell({
               href="/?view=people"
               scroll={false}
               onClick={handleNavClick("/?view=people")}
-              className="px-3 py-2 rounded-md font-semibold bg-purple-700 text-white hover:bg-purple-800 transition-colors text-center text-sm"
+              className="inline-flex items-center justify-center gap-1 px-2 sm:px-3 py-1.5 sm:py-2 rounded-md font-semibold bg-purple-700 text-white hover:bg-purple-800 transition-colors text-center text-xs sm:text-sm"
             >
-              Gestión de personas ⮠
+              Gestión de personas <CornerDownLeft size={16} className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
             </Link>
           )}
 

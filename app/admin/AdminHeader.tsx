@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { CornerDownLeft } from "lucide-react";
 import AraratLogo from "../components/AraratLogo";
 import FaSignOutAlt from "../svg/FaSignOutAlt";
 import { logout } from "../actions/actions";
@@ -49,9 +50,9 @@ export default function AdminHeader({
         <Link
           href="/"
           onClick={onHomeClick}
-          className="px-3 py-2 rounded-md font-semibold bg-blue-600 text-white hover:bg-blue-700 transition-colors text-center text-sm"
+          className="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-md font-semibold bg-blue-600 text-white hover:bg-blue-700 transition-colors text-center text-sm"
         >
-            Gestión y Asistencia ⮠
+            Gestión y Asistencia <CornerDownLeft size={16} aria-hidden="true" />
         </Link>
 
         <div className="flex items-center ml-auto sm:ml-0">
