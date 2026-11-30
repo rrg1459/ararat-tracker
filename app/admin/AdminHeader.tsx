@@ -50,9 +50,9 @@ export default function AdminHeader({
         <Link
           href="/"
           onClick={onHomeClick}
-          className="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-md font-semibold bg-blue-600 text-white hover:bg-blue-700 transition-colors text-center text-sm"
+          className="inline-flex items-center justify-center gap-1 px-2 sm:px-3 py-1.5 sm:py-2 rounded-md font-semibold bg-blue-600 text-white hover:bg-blue-700 transition-colors text-center text-xs sm:text-sm"
         >
-            Gestión y Asistencia <CornerDownLeft size={16} aria-hidden="true" />
+            Gestión y Asistencia <CornerDownLeft size={16} className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
         </Link>
 
         <div className="flex items-center ml-auto sm:ml-0">
