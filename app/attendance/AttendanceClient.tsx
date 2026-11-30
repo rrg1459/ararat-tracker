@@ -291,17 +291,17 @@ export default function AttendanceClient({ people, initialLogs, currentDate, ser
                       Imprimir
                     </button>
                     {isSelectedToday && searchTerm.trim().length === 0 && (
-                      <span aria-label="Porcentaje de asistencia" className="text-sm font-bold bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300 px-2 py-0.5 rounded-full">
+                      <span aria-label="Porcentaje de asistencia" className="text-xs sm:text-base font-bold bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300 px-2.5 py-0.5 rounded-full">
                         {visiblePeople.length > 0 ? Math.round((attendedPeople.length / visiblePeople.length) * 100) : 0}%
                       </span>
                     )}
                     {attendedIds.size > 0 && (
-                      <span className="text-sm font-medium bg-zinc-100 text-zinc-700 dark:bg-zinc-700 dark:text-zinc-200 px-2.5 py-0.5 rounded-full">
+                      <span className="text-xs sm:text-sm font-medium bg-zinc-100 text-zinc-700 dark:bg-zinc-700 dark:text-zinc-200 px-2.5 py-0.5 rounded-full">
                         Asistentes: {attendedIds.size}
                       </span>
                     )}
                     {isSelectedToday && searchTerm.trim().length === 0 && (
-                      <span className="text-sm font-medium bg-zinc-100 text-zinc-700 dark:bg-zinc-700 dark:text-zinc-200 px-2.5 py-0.5 rounded-full">
+                      <span className="text-xs sm:text-sm font-medium bg-zinc-100 text-zinc-700 dark:bg-zinc-700 dark:text-zinc-200 px-2.5 py-0.5 rounded-full">
                         Total: {visiblePeople.length}
                       </span>
                     )}
