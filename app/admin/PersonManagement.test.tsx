@@ -132,7 +132,7 @@ describe("PersonManagement", () => {
     expect(screen.getByText("Resultados: 1")).toBeInTheDocument();
     expect(screen.getByText("Luis Mora")).toBeInTheDocument();
     expect(screen.queryByText("Ana Perez")).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Editar fechas" }));
+    fireEvent.click(screen.getByRole("button", { name: "Editar Primera Visita y Bautismo" }));
     const firstVisitInput = screen.getByLabelText("Primera visita");
     expect(firstVisitInput).toHaveAttribute("inputmode", "none");
     fireEvent.change(firstVisitInput, { target: { value: "2025-03-10" } });
@@ -181,7 +181,7 @@ describe("PersonManagement", () => {
 
       await user.click(screen.getAllByRole("button", { name: "Eliminar" })[1]);
       await waitFor(() => expect(screen.queryByText("Luis Perez")).not.toBeInTheDocument());
-      await user.click(screen.getByRole("button", { name: "Editar fechas" }));
+      await user.click(screen.getByRole("button", { name: "Editar Primera Visita y Bautismo" }));
       await user.clear(screen.getByLabelText("Primera visita"));
       await user.click(screen.getByRole("button", { name: "Guardar" }));
       await waitFor(() => expect(screen.queryByLabelText("Primera visita")).not.toBeInTheDocument());
@@ -285,7 +285,7 @@ describe("PersonManagement", () => {
     expect(screen.getByText("Primera visita: 2025-03-10")).toBeInTheDocument();
     expect(screen.getByText("Bautizado el: 2025-08-20")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Editar fechas" }));
+    await user.click(screen.getByRole("button", { name: "Editar Primera Visita y Bautismo" }));
     for (const label of ["Primera visita", "Bautizado el"]) {
       expect(screen.getByLabelText(label)).toHaveAttribute("data-weekend-class", "weekend-day");
       expect(screen.getByLabelText(label)).toHaveAttribute("data-weekday-class", "");
@@ -306,14 +306,14 @@ describe("PersonManagement", () => {
   it("does not show date editing controls to users without admin permissions", () => {
     render(<PersonManagement initialPeople={[makePerson()]} />);
 
-    expect(screen.queryByRole("button", { name: "Editar fechas" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Editar Primera Visita y Bautismo" })).not.toBeInTheDocument();
   });
 
   it("hides deletion without permission", () => {
     render(<PersonManagement initialPeople={[makePerson()]} canEditDates />);
 
     expect(screen.queryByRole("button", { name: "Eliminar" })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Editar fechas" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Editar Primera Visita y Bautismo" })).toBeInTheDocument();
   });
 
   it("does not delete when user cancels confirmation", async () => {

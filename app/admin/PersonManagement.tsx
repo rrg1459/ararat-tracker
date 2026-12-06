@@ -320,7 +320,7 @@ export default function PersonManagement({
                             onClick={() => handleEditDates(person)}
                             className="text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400"
                           >
-                            Editar fechas
+                            Editar Primera Visita y Bautismo
                           </button>
                         )}
                       </div>
