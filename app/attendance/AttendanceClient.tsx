@@ -12,6 +12,7 @@ import AraratLogo from "../components/AraratLogo";
 import "react-datepicker/dist/react-datepicker.css";
 import { es } from "date-fns/locale";
 import { format } from "date-fns";
+import { Eye } from "lucide-react";
 
 registerLocale("es", es);
 
@@ -68,6 +69,7 @@ export default function AttendanceClient({ people, initialLogs, currentDate, ser
   const [pendingPersonIds, setPendingPersonIds] = useState<Set<string>>(new Set());
   const [message, setMessage] = useState("");
   const printTitle = useRef<{ original: string; current: string } | null>(null);
+  const summaryDialog = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     const restoreTitle = () => {
@@ -199,7 +201,16 @@ export default function AttendanceClient({ people, initialLogs, currentDate, ser
     first.first_name.localeCompare(second.first_name, "es", { sensitivity: "base" })
   );
 
-  const attendedPercentaje = visiblePeople.length > 0 ? (attendedPeople.length / visiblePeople.length) * 100 : 0;
+  const attendedVisitors = attendedPeople.filter((person) => person.person_type === "visitor").length;
+  const attendedMembers = attendedIds.size - attendedVisitors;
+  const showPercentages = isSelectedToday && attendedIds.size > 0 && people.length > 0;
+  const memberPercentage = showPercentages ? Number(((attendedMembers / people.length) * 100).toFixed(1)) : 0;
+  const visitorPercentage = showPercentages ? Number(((attendedVisitors / people.length) * 100).toFixed(1)) : 0;
+  const summaryRows = [
+    { label: "Miembros", count: attendedMembers, percentage: memberPercentage },
+    { label: "Visitantes", count: attendedVisitors, percentage: visitorPercentage },
+    { label: "Asistentes", count: attendedIds.size, percentage: memberPercentage + visitorPercentage },
+  ];
 
   return (
     <div className="max-w-3xl mx-auto bg-white p-6 rounded-xl shadow-xs border border-zinc-200 dark:bg-zinc-800 dark:border-zinc-700 print:max-w-none print:border-0 print:p-0 print:shadow-none print:bg-white">
@@ -292,10 +303,16 @@ export default function AttendanceClient({ people, initialLogs, currentDate, ser
                       </svg>
                       Imprimir
                     </button>
-                    {isSelectedToday && searchTerm.trim().length === 0 && attendedPercentaje > 0 && (
-                      <span aria-label="Porcentaje de asistencia" className="text-xs sm:text-base font-bold bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300 px-2.5 py-0.5 rounded-full">
-                        {attendedPercentaje.toFixed(1)}%
-                      </span>
+                    {attendedIds.size > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => summaryDialog.current?.showModal()}
+                        aria-label="Ver resumen de asistencia"
+                        title="Ver resumen de asistencia"
+                        className="inline-flex items-center rounded-full bg-green-100 p-2 text-green-800 hover:bg-green-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600 dark:bg-green-900/40 dark:text-green-300 dark:hover:bg-green-900/60"
+                      >
+                        <Eye size={20} aria-hidden="true" />
+                      </button>
                     )}
                     {attendedIds.size > 0 && (
                       <span className="text-xs sm:text-sm font-medium bg-zinc-100 text-zinc-700 dark:bg-zinc-700 dark:text-zinc-200 px-2.5 py-0.5 rounded-full">
@@ -372,6 +389,49 @@ export default function AttendanceClient({ people, initialLogs, currentDate, ser
             </div>
           </>
         )}
+        <dialog
+          ref={summaryDialog}
+          aria-labelledby="attendance-summary-title"
+          onClick={(event) => {
+            const bounds = event.currentTarget.getBoundingClientRect();
+            if (event.target === event.currentTarget && (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom)) {
+              event.currentTarget.close();
+            }
+          }}
+          className="backdrop:bg-black/40 p-6 rounded-lg shadow-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 w-[calc(100%-2rem)] max-w-sm fixed top-32 left-1/2 -translate-x-1/2 m-0 text-zinc-900 dark:text-zinc-100"
+        >
+          <h2 id="attendance-summary-title" className="text-lg font-bold mb-4">Resumen de asistencia</h2>
+          <dl className="space-y-2">
+            {summaryRows.map(({ label, count, percentage }, index) => {
+              const isTotal = label === "Asistentes";
+              return (
+                <div key={label} className={isTotal ? "border-t-2 border-zinc-300 pt-3 dark:border-zinc-600" : ""}>
+                  <div className={`flex items-center justify-between gap-3 rounded-lg px-3 py-2 ${isTotal
+                      ? "bg-green-100 text-green-900 dark:bg-green-900/40 dark:text-green-200"
+                      : "bg-zinc-100 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200"
+                    }`}>
+                    <dt className="flex items-center gap-2 font-semibold">
+                      <span aria-hidden="true" className="w-4 text-center text-lg font-bold text-green-700 dark:text-green-400">
+                        {isTotal ? "=" : index > 0 ? "+" : ""}
+                      </span>
+                      {label}
+                    </dt>
+                    <dd className={isTotal ? "text-lg font-bold whitespace-nowrap" : "font-semibold whitespace-nowrap"}>
+                      {count}{showPercentages && ` (${percentage.toFixed(1)}%)`}
+                    </dd>
+                  </div>
+                </div>
+              );
+            })}
+          </dl>
+          <button
+            type="button"
+            onClick={() => summaryDialog.current?.close()}
+            className="mt-5 rounded-md bg-zinc-200 px-3 py-1.5 text-sm font-semibold text-zinc-700 hover:bg-zinc-300 dark:bg-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-600"
+          >
+            Cerrar
+          </button>
+        </dialog>
       </div>
       <section className="hidden print:block print:text-black" aria-label="Listado de asistencia para imprimir">
         <div className="flex items-center gap-4 border-b border-zinc-400 pb-4 mb-4">

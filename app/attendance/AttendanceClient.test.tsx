@@ -95,6 +95,14 @@ describe("AttendanceClient", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     window.history.replaceState({}, "", "/");
+    Object.defineProperty(HTMLDialogElement.prototype, "showModal", {
+      configurable: true,
+      value: vi.fn(function (this: HTMLDialogElement) { this.setAttribute("open", ""); }),
+    });
+    Object.defineProperty(HTMLDialogElement.prototype, "close", {
+      configurable: true,
+      value: vi.fn(function (this: HTMLDialogElement) { this.removeAttribute("open"); }),
+    });
 
     setAttendanceMock.mockResolvedValue({ success: true });
     getRoleBadgeMock.mockImplementation((role: string) => ({
@@ -259,17 +267,11 @@ describe("AttendanceClient", () => {
     expect(screen.getByText("Directorio")).toBeInTheDocument();
     expect(screen.getByText("Asistentes: 1", { selector: "span" })).toBeInTheDocument();
     expect(screen.getByText("Total: 3")).toBeInTheDocument();
-    expect(screen.getByLabelText("Porcentaje de asistencia")).toHaveTextContent("33.3%");
-    const attendanceCount = screen.getByLabelText("Porcentaje de asistencia").nextElementSibling;
-    expect(attendanceCount).toHaveTextContent("Asistentes: 1");
-    expect(attendanceCount?.nextElementSibling).toHaveTextContent("Total: 3");
-
     const checkboxes = screen.getAllByRole("checkbox");
     expect(checkboxes).toHaveLength(3);
 
     fireEvent.click(screen.getAllByRole("checkbox")[1]);
     expect(screen.getByText("Asistentes: 2", { selector: "span" })).toBeInTheDocument();
-    expect(screen.getByLabelText("Porcentaje de asistencia")).toHaveTextContent("66.7%");
     expect(screen.getByText("Registrando asistencia...")).toBeInTheDocument();
 
     await waitFor(() => {
@@ -280,7 +282,6 @@ describe("AttendanceClient", () => {
 
     fireEvent.click(screen.getAllByRole("checkbox")[0]);
     expect(screen.getByText("Asistentes: 1", { selector: "span" })).toBeInTheDocument();
-    expect(screen.getByLabelText("Porcentaje de asistencia")).toHaveTextContent("33.3%");
     expect(screen.getByText("Quitando asistencia...")).toBeInTheDocument();
 
     await waitFor(() => {
@@ -290,7 +291,6 @@ describe("AttendanceClient", () => {
     expect(await screen.findByText("Asistencia eliminada.")).toBeInTheDocument();
 
     fireEvent.click(screen.getAllByRole("checkbox")[0]);
-    expect(screen.queryByLabelText("Porcentaje de asistencia")).not.toBeInTheDocument();
     expect(await screen.findByText("Asistencia eliminada.")).toBeInTheDocument();
     expect(setAttendanceMock).toHaveBeenLastCalledWith(todayString, "p3", false);
   });
@@ -309,11 +309,9 @@ describe("AttendanceClient", () => {
       />,
     );
 
-    expect(screen.queryByLabelText("Porcentaje de asistencia")).not.toBeInTheDocument();
     const checkbox = screen.getAllByRole("checkbox")[0];
     fireEvent.click(checkbox);
     expect(screen.getByText("Asistentes: 1", { selector: "span" })).toBeInTheDocument();
-    expect(screen.getByLabelText("Porcentaje de asistencia")).toHaveTextContent("33.3%");
 
     await waitFor(() => {
       expect(screen.getByText("Error al actualizar asistencia: database unavailable")).toBeInTheDocument();
@@ -321,22 +319,87 @@ describe("AttendanceClient", () => {
 
     expect(screen.getAllByRole("checkbox")[0]).not.toBeChecked();
     expect(screen.queryByText(/^Asistentes:/, { selector: "span" })).not.toBeInTheDocument();
-    expect(screen.queryByLabelText("Porcentaje de asistencia")).not.toBeInTheDocument();
   });
 
-  it("shows one decimal place when everyone attends", () => {
-    const todayString = toDateString(new Date());
+  it("shows a live attendance summary using the whole directory even when searching", async () => {
+    const today = toDateString(new Date());
     render(
       <AttendanceClient
         people={makePeople()}
-        initialLogs={[{ person_id: "p1" }, { person_id: "p2" }, { person_id: "p3" }]}
-        currentDate={todayString}
-        serverToday={todayString}
+        initialLogs={[{ person_id: "p1" }, { person_id: "p2" }]}
+        currentDate={today}
+        serverToday={today}
         attendanceDates={[]}
       />,
     );
 
-    expect(screen.getByLabelText("Porcentaje de asistencia")).toHaveTextContent("100.0%");
+    fireEvent.change(screen.getByRole("textbox", { name: "Buscar Persona" }), { target: { value: "ana" } });
+    fireEvent.click(screen.getByRole("button", { name: "Ver resumen de asistencia" }));
+    const dialog = screen.getByRole("dialog", { name: "Resumen de asistencia" });
+    expect(within(dialog).getByText("Miembros").nextElementSibling).toHaveTextContent("1 (33.3%)");
+    expect(within(dialog).getByText("Visitantes").nextElementSibling).toHaveTextContent("1 (33.3%)");
+    expect(within(dialog).getByText("Asistentes").nextElementSibling).toHaveTextContent("2 (66.6%)");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Cerrar" }));
+    expect(HTMLDialogElement.prototype.close).toHaveBeenCalledOnce();
+    expect(dialog).not.toHaveAttribute("open");
+
+    fireEvent.change(screen.getByRole("textbox", { name: "Buscar Persona" }), { target: { value: "" } });
+    fireEvent.click(screen.getByRole("checkbox", { name: /Ana Perez/ }));
+    await screen.findByText("Asistencia eliminada.");
+    fireEvent.click(screen.getByRole("button", { name: "Ver resumen de asistencia" }));
+    expect(within(dialog).getByText("Miembros").nextElementSibling).toHaveTextContent("0 (0.0%)");
+    expect(within(dialog).getByText("Asistentes").nextElementSibling).toHaveTextContent("1 (33.3%)");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Cerrar" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: /Luis Mora/ }));
+    await screen.findByText("Asistencia eliminada.");
+    expect(screen.queryByRole("button", { name: "Ver resumen de asistencia" })).not.toBeInTheDocument();
+    expect(within(dialog).getByText("Asistentes").nextElementSibling).toHaveTextContent("0");
+    expect(dialog).not.toHaveTextContent("%");
+  });
+
+  it("counts non-visitors as members in historical summaries without percentages", () => {
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    render(
+      <AttendanceClient
+        people={[...makePeople(), { id: "p4", id_number: null, first_name: "David", last_name: "Soto", person_type: "leader", notes: null }]}
+        initialLogs={[{ person_id: "p1" }, { person_id: "p2" }, { person_id: "p4" }]}
+        currentDate={toDateString(yesterday)}
+        serverToday={toDateString(new Date())}
+        attendanceDates={[]}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Ver resumen de asistencia" }));
+    const dialog = screen.getByRole("dialog", { name: "Resumen de asistencia" });
+    expect(within(dialog).getByText("Miembros").nextElementSibling).toHaveTextContent("2");
+    expect(within(dialog).getByText("Visitantes").nextElementSibling).toHaveTextContent("1");
+    expect(within(dialog).getByText("Asistentes").nextElementSibling).toHaveTextContent("3");
+    expect(dialog).not.toHaveTextContent("%");
+  });
+
+  it("closes the summary only when clicking outside the dialog", () => {
+    const today = toDateString(new Date());
+    render(
+      <AttendanceClient
+        people={makePeople()}
+        initialLogs={[{ person_id: "p1" }]}
+        currentDate={today}
+        serverToday={today}
+        attendanceDates={[]}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Ver resumen de asistencia" }));
+    const dialog = screen.getByRole("dialog", { name: "Resumen de asistencia" });
+    vi.spyOn(dialog, "getBoundingClientRect").mockReturnValue({
+      left: 100, right: 400, top: 100, bottom: 300, width: 300, height: 200, x: 100, y: 100, toJSON: () => ({}),
+    });
+
+    fireEvent.click(dialog, { clientX: 150, clientY: 150 });
+    expect(dialog).toHaveAttribute("open");
+    fireEvent.click(dialog, { clientX: 50, clientY: 150 });
+    expect(dialog).not.toHaveAttribute("open");
   });
 
   it("keeps checked people first and sorts each group by first name", async () => {
@@ -435,7 +498,7 @@ describe("AttendanceClient", () => {
     expect(screen.queryByText(/^Total:/)).not.toBeInTheDocument();
     expect(screen.queryByLabelText("Porcentaje de asistencia")).not.toBeInTheDocument();
     expect(screen.queryByText("Ana Perez")).not.toBeInTheDocument();
-    expect(screen.getByText("Asistentes")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Asistentes" })).toBeInTheDocument();
   });
 
   it("applies search filter only with 3 or more chars", async () => {
