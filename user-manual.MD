@@ -50,9 +50,21 @@ En asistencia, gestión de personas y la pestaña **Personas** del panel adminis
 
 Cada cambio se guarda automáticamente y aparece un mensaje de confirmación o error; no hay un botón de guardar. Las personas marcadas aparecen primero. El contador **Asistentes**, cuando se muestra, indica el total de personas marcadas para la fecha, no solo las del filtro.
 
-Para el día de hoy y sin texto en el buscador, **Total** muestra el número de personas del directorio y el indicador verde muestra el porcentaje de ellas que asistieron, redondeado al entero más cercano. El porcentaje se actualiza al marcar o desmarcar personas y no aparece al buscar ni al consultar fechas anteriores.
+En la lista, la cédula solo se muestra si está registrada, sus cifras aparecen separadas por puntos y el prefijo `V-`, cuando existe, se muestra en mayúscula.
+
+Para el día de hoy y sin texto en el buscador, **Total** muestra el número de personas del directorio.
 
 Al elegir una fecha anterior, la lista es solo de consulta y muestra los asistentes registrados ese día. Los puntos en el calendario señalan fechas con asistencia.
+
+### Consultar el resumen de asistencia
+
+Cuando hay asistentes, pulse el botón verde con el icono de ojo junto al contador **Asistentes** para abrir el resumen. Está disponible tanto para hoy como para fechas anteriores, incluso si hay una búsqueda activa.
+
+El resumen muestra **Miembros**, **Visitantes** y **Asistentes** como una suma. Los visitantes son las personas registradas con ese tipo; para este resumen, miembros equivale al total de asistentes menos los visitantes, por lo que incluye a los líderes y otros tipos.
+
+Para hoy también se muestran porcentajes con un decimal respecto al total del directorio, independientemente de la búsqueda. El porcentaje de asistentes es la suma de los porcentajes mostrados de miembros y visitantes; por el redondeo puede diferir del porcentaje calculado directamente sobre el total. Por ejemplo, 33,3 % + 33,3 % = 66,6 %. En fechas anteriores solo se muestran los conteos.
+
+Para cerrar el resumen, pulse **Cerrar**, haga clic fuera del cuadro o presione **Escape**.
 
 ### Imprimir o guardar la asistencia en PDF
 
@@ -62,7 +74,7 @@ Al elegir una fecha anterior, la lista es solo de consulta y muestra los asisten
 
 El botón aparece en pantallas grandes y está deshabilitado si no hay asistentes disponibles o mientras se guarda un cambio. Puede imprimir tanto la asistencia de hoy como la de fechas anteriores.
 
-El listado incluye el logo de Ararat, la fecha, el total de asistentes y los totales de miembros y visitantes. Los líderes se incluyen en el total general, pero no en los totales de miembros o visitantes. Cada fila muestra nombre, cédula y tipo de persona, y señala junto al nombre si es **Bebé**, **Niño** o **Adolescente**. Se incluyen todos los asistentes de la fecha, aunque haya una búsqueda activa.
+El listado incluye el logo de Ararat, la fecha, el total de asistentes y los totales de miembros y visitantes. Los líderes se incluyen en el total general, pero no en los totales de miembros o visitantes. Cada fila muestra nombre, cédula y tipo de persona, y señala junto al nombre si es **Bebé**, **Niño** o **Adolescente**. La cédula se muestra con puntos y, si no está registrada, aparece **No registrada**. Se incluyen todos los asistentes de la fecha, aunque haya una búsqueda activa.
 
 El nombre sugerido incluye la fecha de asistencia, por ejemplo `Asistencia-Ararat-2026-07-15.pdf`. El navegador controla el nombre final del archivo.
 
@@ -98,7 +110,7 @@ Acceda mediante el icono de administración del encabezado.
 
 ### Gestión de personas
 
-En la pestaña **Personas** puede consultar la lista y el número de asistencias de cada persona y editar las fechas de **primera visita** y **bautismo**. Solo superadmin puede eliminar registros.
+En la pestaña **Personas** puede consultar la lista y el número de asistencias de cada persona. Para modificar las fechas de **primera visita** y **bautismo**, pulse **Editar Primera Visita y Bautismo** junto a la persona y después **Guardar** o **Cancelar**. Solo superadmin puede eliminar registros.
 
 Para filtrar la lista, busque por nombre, apellido o cédula; el filtro se activa con tres caracteres. La exportación a CSV incluye todas las personas, independientemente de la búsqueda.
 
