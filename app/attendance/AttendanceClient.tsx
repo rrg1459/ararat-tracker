@@ -33,6 +33,10 @@ interface AttendanceClientProps {
   attendanceDates: string[];
 }
 
+function formatIdNumber(idNumber: string) {
+  return idNumber.trim().replace(/^v-/i, "V-").replace(/(\d)(?=(?:\d{3})+(?!\d))/g, "$1.");
+}
+
 function AgeBadges({ lastName }: { lastName: string }) {
   return (
     <>
@@ -373,9 +377,11 @@ export default function AttendanceClient({ people, initialLogs, currentDate, ser
                               {person.notes}
                             </p>
                           )}
-                          <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                            Cédula: {person.id_number || "No registrada"}
-                          </p>
+                          {person.id_number?.trim() && (
+                            <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                              Cédula: {formatIdNumber(person.id_number)}
+                            </p>
+                          )}
                         </div>
                       </div>
 
@@ -459,7 +465,7 @@ export default function AttendanceClient({ people, initialLogs, currentDate, ser
                   {person.first_name} {person.last_name}
                   <AgeBadges lastName={person.last_name} />
                 </td>
-                <td className="py-2 pr-3">{person.id_number || "No registrada"}</td>
+                <td className="py-2 pr-3">{person.id_number?.trim() ? formatIdNumber(person.id_number) : "No registrada"}</td>
                 <td className="py-2">{getRoleBadge(person.person_type).label}</td>
               </tr>
             ))}

@@ -145,6 +145,41 @@ describe("AttendanceClient", () => {
     }
   });
 
+  it("formats ID numbers and displays missing IDs only in the printout", () => {
+    const today = toDateString(new Date());
+    const people = [
+      { ...makePeople()[0], id_number: "v-12345678" },
+      { ...makePeople()[1], id_number: "9.999.999" },
+      { ...makePeople()[2], id_number: null },
+      { id: "p4", id_number: "  ", first_name: "David", last_name: "Soto", person_type: "visitor", notes: null },
+    ];
+    const { container } = render(
+      <AttendanceClient
+        people={people}
+        initialLogs={people.map((person) => ({ person_id: person.id }))}
+        currentDate={today}
+        serverToday={today}
+        attendanceDates={[]}
+      />,
+    );
+
+    const card = (name: string) => {
+      const element = screen.getByText(name, { selector: "span" }).closest("label");
+      if (!element) throw new Error(`No se encontró la tarjeta de ${name}`);
+      return element;
+    };
+    expect(card("Ana Perez")).toHaveTextContent("Cédula: V-12.345.678");
+    expect(card("Luis Mora")).toHaveTextContent("Cédula: 9.999.999");
+    expect(card("Carla Rivas")).not.toHaveTextContent("Cédula:");
+    expect(card("David Soto")).not.toHaveTextContent("Cédula:");
+
+    const rows = Array.from(container.querySelectorAll<HTMLTableRowElement>("section[aria-label='Listado de asistencia para imprimir'] tbody tr"));
+    expect(rows.find((row) => row.textContent?.includes("Ana Perez"))?.cells[1]).toHaveTextContent("V-12.345.678");
+    expect(rows.find((row) => row.textContent?.includes("Luis Mora"))?.cells[1]).toHaveTextContent("9.999.999");
+    expect(rows.find((row) => row.textContent?.includes("Carla Rivas"))?.cells[1]).toHaveTextContent("No registrada");
+    expect(rows.find((row) => row.textContent?.includes("David Soto"))?.cells[1]).toHaveTextContent("No registrada");
+  });
+
   it("updates printable member and visitor totals when attendance changes", async () => {
     const today = toDateString(new Date());
     const people = [
