@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { araratLogoSpy } = vi.hoisted(() => ({
   araratLogoSpy: vi.fn(),
@@ -33,6 +33,10 @@ describe("AdminHeader", () => {
     vi.clearAllMocks();
   });
 
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   it("renders session information and core actions", () => {
     render(<AdminHeader userName="Ana Perez" userRole="superadmin" />);
 
@@ -45,14 +49,62 @@ describe("AdminHeader", () => {
     const homeLink = screen.getByRole("link", { name: "Gestión y Asistencia" });
     expect(homeLink).toHaveAttribute("href", "/");
 
-    const manualLink = screen.getByRole("link", { name: "Compartir manual de usuario" });
-    expect(manualLink).toHaveAttribute("href", "/user-manual.pdf");
-    expect(manualLink).toHaveAttribute("target", "_blank");
-    expect(manualLink).toHaveAttribute("rel", "noopener noreferrer");
+    expect(screen.getByRole("button", { name: "Compartir manual de usuario" })).toBeInTheDocument();
 
     expect(screen.getByRole("button", { name: "Salir" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Configuración de App" })).not.toBeInTheDocument();
     expect(screen.getByText("Salir")).toBeInTheDocument();
+  });
+
+  it("shares the public PDF URL using the browser's share sheet", async () => {
+    const share = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("navigator", { share });
+    render(<AdminHeader userName="Admin" userRole="admin" />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Compartir manual de usuario" }));
+
+    expect(share).toHaveBeenCalledWith({
+      title: "Manual de usuario de Ararat",
+      url: `${window.location.origin}/user-manual.pdf`,
+    });
+  });
+
+  it("copies the public URL when sharing is unavailable", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("navigator", { clipboard: { writeText } });
+    render(<AdminHeader userName="Admin" userRole="admin" />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Compartir manual de usuario" }));
+
+    expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/user-manual.pdf`);
+    expect(await screen.findByRole("status")).toHaveTextContent("Enlace del manual copiado");
+  });
+
+  it("offers the URL when clipboard access fails", async () => {
+    vi.stubGlobal("navigator", { clipboard: { writeText: vi.fn().mockRejectedValue(new Error("denied")) } });
+    render(<AdminHeader userName="Admin" userRole="admin" />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Compartir manual de usuario" }));
+
+    expect(await screen.findByRole("status")).toHaveTextContent("No se pudo copiar el enlace");
+    expect(screen.getByRole("link", { name: `${window.location.origin}/user-manual.pdf` }))
+      .toHaveAttribute("href", `${window.location.origin}/user-manual.pdf`);
+  });
+
+  it("offers the URL when sharing fails, but not when the user cancels", async () => {
+    const share = vi.fn()
+      .mockRejectedValueOnce(new DOMException("cancelled", "AbortError"))
+      .mockRejectedValueOnce(new Error("share failed"));
+    vi.stubGlobal("navigator", { share });
+    render(<AdminHeader userName="Admin" userRole="admin" />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Compartir manual de usuario" }));
+    await vi.waitFor(() => expect(share).toHaveBeenCalledTimes(1));
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Compartir manual de usuario" }));
+    expect(await screen.findByRole("status")).toHaveTextContent("No se pudo compartir el manual");
+    expect(screen.getByRole("link", { name: `${window.location.origin}/user-manual.pdf` })).toBeInTheDocument();
   });
 
   it("calls onHomeClick when home link is clicked", () => {

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { CornerDownLeft, UsersRoundCollaboration } from "lucide-react";
 import AraratLogo from "../components/AraratLogo";
 import FaSignOutAlt from "../svg/FaSignOutAlt";
@@ -24,6 +25,39 @@ export default function AdminHeader({
   logoPriority = false,
   // appSettings = [],
 }: AdminHeaderProps) {
+  const [shareMessage, setShareMessage] = useState("");
+  const [manualUrl, setManualUrl] = useState("");
+
+  async function shareManual() {
+    const url = new URL("/user-manual.pdf", window.location.origin).href;
+    setShareMessage("");
+    setManualUrl("");
+
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: "Manual de usuario de Ararat", url });
+      } catch (error) {
+        if (error instanceof Error && error.name === "AbortError") return;
+        setManualUrl(url);
+        setShareMessage("No se pudo compartir el manual. Abra o copie este enlace:");
+      }
+      return;
+    }
+
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(url);
+        setShareMessage("Enlace del manual copiado. Puede pegarlo en una red social.");
+        return;
+      } catch {
+        // Show the link below when clipboard access is denied.
+      }
+    }
+
+    setManualUrl(url);
+    setShareMessage("No se pudo copiar el enlace. Abra o copie este enlace:");
+  }
+
   return (
     <header className="max-w-5xl mx-auto mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <div className="flex items-center gap-4 justify-start min-w-0">
@@ -62,16 +96,15 @@ export default function AdminHeader({
           // initialName={"Nombre"}
           // initialEmail={"Apellido"}
           /> */}
-          <a
-            href="/user-manual.pdf"
-            target="_blank"
-            rel="noopener noreferrer"
+          <button
+            type="button"
+            onClick={shareManual}
             aria-label="Compartir manual de usuario"
             title="Compartir manual de usuario"
-            className="inline-flex items-center justify-center mr-3 rounded-md p-2 text-zinc-700 hover:bg-zinc-300 dark:text-zinc-200 dark:hover:bg-zinc-600"
+            className="inline-flex items-center justify-center mr-3 rounded-md p-2 text-zinc-700 hover:bg-zinc-300 dark:text-zinc-200 dark:hover:bg-zinc-600 cursor-pointer"
           >
             <UsersRoundCollaboration size={30} aria-hidden="true" />
-          </a>
+          </button>
           <form action={logout}>
             <button
               type="submit"
@@ -82,6 +115,12 @@ export default function AdminHeader({
             </button>
           </form>
         </div>
+        {shareMessage && (
+          <p role="status" className="w-full text-xs text-zinc-700 dark:text-zinc-200 break-all">
+            {shareMessage}{" "}
+            {manualUrl && <a href={manualUrl} className="underline">{manualUrl}</a>}
+          </p>
+        )}
       </div>
     </header>
   );
