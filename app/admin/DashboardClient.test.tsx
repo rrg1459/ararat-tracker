@@ -282,9 +282,6 @@ describe("DashboardClient", () => {
     };
 
     expect(chartsProps.trendData).toEqual([
-      { date: "2026-06-20", miembros: 0, visitantes: 1, total: 1 },
-      { date: "2026-07-02", miembros: 0, visitantes: 1, total: 1 },
-      { date: "2026-07-10", miembros: 0, visitantes: 2, total: 2 },
       { date: "2026-07-12", miembros: 1, visitantes: 0, total: 1 },
     ]);
 

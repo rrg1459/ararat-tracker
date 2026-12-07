@@ -175,6 +175,8 @@ export default function DashboardClient({
 
   attendanceLogs.forEach(log => {
     const dateStr = log.created_at.split("T")[0]; // Ej: "2026-03-15"
+    if (new Date(`${dateStr}T00:00:00Z`).getUTCDay() !== 0) return;
+
     const isMember = log.people?.person_type === "member";
     const isVisitor = log.people?.person_type === "visitor";
 
