@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { CornerDownLeft } from "lucide-react";
+import { CornerDownLeft, UsersRoundCollaboration } from "lucide-react";
 import AraratLogo from "../components/AraratLogo";
 import FaSignOutAlt from "../svg/FaSignOutAlt";
 import { logout } from "../actions/actions";
@@ -62,6 +62,16 @@ export default function AdminHeader({
           // initialName={"Nombre"}
           // initialEmail={"Apellido"}
           /> */}
+          <a
+            href="/user-manual.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Compartir manual de usuario"
+            title="Compartir manual de usuario"
+            className="inline-flex items-center justify-center mr-3 rounded-md p-2 text-zinc-700 hover:bg-zinc-300 dark:text-zinc-200 dark:hover:bg-zinc-600"
+          >
+            <UsersRoundCollaboration size={30} aria-hidden="true" />
+          </a>
           <form action={logout}>
             <button
               type="submit"

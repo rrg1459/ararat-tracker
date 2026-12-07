@@ -45,6 +45,11 @@ describe("AdminHeader", () => {
     const homeLink = screen.getByRole("link", { name: "Gestión y Asistencia" });
     expect(homeLink).toHaveAttribute("href", "/");
 
+    const manualLink = screen.getByRole("link", { name: "Compartir manual de usuario" });
+    expect(manualLink).toHaveAttribute("href", "/user-manual.pdf");
+    expect(manualLink).toHaveAttribute("target", "_blank");
+    expect(manualLink).toHaveAttribute("rel", "noopener noreferrer");
+
     expect(screen.getByRole("button", { name: "Salir" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Configuración de App" })).not.toBeInTheDocument();
     expect(screen.getByText("Salir")).toBeInTheDocument();
