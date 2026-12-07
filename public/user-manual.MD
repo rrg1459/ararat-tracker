@@ -33,7 +33,7 @@ El panel de usuarios no muestra cuentas superadmin. El botón de exportación so
 
 1. Introduzca su correo y contraseña en la pantalla de acceso.
 2. Pulse **Iniciar sesión**.
-3. Para salir, pulse el icono de cierre de sesión en el encabezado.
+3. Para salir, pulse el icono de cierre de sesión <img src="logout.png" alt="Cerrar sesión" width="28" style="vertical-align: middle;"> en el encabezado.
 
 El nombre y perfil de la sesión aparecen en el encabezado. Una cuenta inactiva no puede iniciar sesión; contacte a un administrador.
 
@@ -43,7 +43,7 @@ En asistencia, gestión de personas y la pestaña **Personas** del panel adminis
 
 ### Registrar asistencia
 
-1. Abra la vista de asistencia; si está en personas, pulse **Tomar asistencia ⮠**.
+1. Abra la vista de asistencia; si está en personas, pulse <img src="tomar-asistencia.png" alt="Botón Tomar asistencia" width="135" style="vertical-align: middle;">.
 2. Seleccione la fecha de hoy.
 3. Busque por nombre, apellido o cédula; el filtro se activa con tres caracteres.
 4. Marque o desmarque las personas presentes.
@@ -58,7 +58,7 @@ Al elegir una fecha anterior, la lista es solo de consulta y muestra los asisten
 
 ### Consultar el resumen de asistencia
 
-Cuando hay asistentes, pulse el botón verde con el icono de ojo junto al contador **Asistentes** para abrir el resumen. Está disponible tanto para hoy como para fechas anteriores, incluso si hay una búsqueda activa.
+Cuando hay asistentes, pulse el botón verde con el icono de ojo <img src="ver.png" alt="Ver resumen de asistencia" width="30" style="vertical-align: middle;"> junto al contador **Asistentes** para abrir el resumen. Está disponible tanto para hoy como para fechas anteriores, incluso si hay una búsqueda activa.
 
 El resumen muestra **Miembros**, **Visitantes** y **Asistentes** como una suma. Los visitantes son las personas registradas con ese tipo; para este resumen, miembros equivale al total de asistentes menos los visitantes, por lo que incluye a los líderes y otros tipos.
 
@@ -69,7 +69,7 @@ Para cerrar el resumen, pulse **Cerrar**, haga clic fuera del cuadro o presione 
 ### Imprimir o guardar la asistencia en PDF
 
 1. En una pantalla de escritorio, seleccione la fecha de asistencia que desea consultar.
-2. Pulse el botón verde **Imprimir**, identificado con una impresora, junto a los contadores.
+2. Pulse el botón <img src="imprimir.png" alt="Botón Imprimir" width="90" style="vertical-align: middle;">, junto a los contadores.
 3. En el diálogo del navegador, seleccione **Guardar como PDF** y confirme dónde guardar el archivo.
 
 El botón aparece en pantallas grandes y está deshabilitado si no hay asistentes disponibles o mientras se guarda un cambio. Puede imprimir tanto la asistencia de hoy como la de fechas anteriores.
@@ -80,7 +80,7 @@ El nombre sugerido incluye la fecha de asistencia, por ejemplo `Asistencia-Arara
 
 ### Registrar o editar una persona
 
-1. Pulse **Gestión de personas ⮠**.
+1. Pulse <img src="gestion-de-personas.png" alt="Botón Gestión de personas" width="150" style="vertical-align: middle;">.
 2. Complete nombre, apellido y tipo de persona. La cédula y la fecha de nacimiento son opcionales, salvo que para registrar un líder se necesita la fecha de nacimiento.
 3. Añada los datos de contacto, necesidades y notas disponibles.
 4. Pulse **Guardar Persona**.
@@ -97,16 +97,23 @@ Al guardar una persona con **Visitante por primera vez** marcado, la fecha de pr
 
 ### Cambiar datos de la cuenta
 
-En la pantalla principal, abra **Configuración de Usuario**, cambie su nombre, correo o contraseña y pulse **Guardar**. Después de guardar, la aplicación cierra la sesión para que vuelva a ingresar.
+En la pantalla principal, abra **Configuración de Usuario** <img src="propios-datos.png" alt="Configuración de usuario" width="28" style="vertical-align: middle;">, cambie su nombre, correo o contraseña y pulse **Guardar**. Después de guardar, la aplicación cierra la sesión para que vuelva a ingresar.
 
 ## 3. Funciones de Admin y Superadmin
 
-Acceda mediante el icono de administración del encabezado.
+Acceda mediante el icono de administración <img src="administrador.png" alt="Administración" width="30" style="vertical-align: middle;"> del encabezado. Para regresar a la pantalla principal, pulse <img src="gestion-y-asistencia.png" alt="Botón Gestión y Asistencia" width="150" style="vertical-align: middle;">.
+
+### Compartir el manual
+
+1. En el encabezado del panel administrativo, pulse el icono **Compartir manual de usuario** <img src="compartir.png" alt="Compartir manual de usuario" width="28" style="vertical-align: middle;">, junto al botón de salida.
+2. Seleccione una de las aplicaciones disponibles para compartir el enlace al manual en PDF.
+
+Si el navegador no ofrece la opción de compartir, se copia el enlace para que pueda pegarlo en una red social o aplicación de mensajería. Si no es posible copiarlo, se muestra el enlace para abrirlo o copiarlo manualmente. El PDF es público: quien reciba el enlace puede consultarlo sin iniciar sesión.
 
 ### Métricas y gráficos
 
 - **Métricas:** muestra totales de miembros y visitantes, promedio de asistencia de _los domingos_ con registros y cifras de visitantes. Los indicadores de nuevos visitantes cuentan registros de asistencia de personas que actualmente tienen marcada la opción **Visitante por primera vez**; no necesariamente cuentan personas únicas ni su primera visita real.
-- **Gráficos:** muestra la tendencia de asistencia solo para _los domingos_, además de visitantes por mes, composición general y peticiones.
+- **Gráficos:** muestra la tendencia de asistencia de miembros y visitantes solo para los domingos con registros, además de visitantes por mes, composición general y peticiones. Las asistencias de otros días no se incluyen en la tendencia.
 
 ### Gestión de personas
 
