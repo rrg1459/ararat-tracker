@@ -206,7 +206,7 @@ describe("AttendanceClient", () => {
     expect(report).toHaveTextContent("Asistentes: 3 personas");
     expect(report).toHaveTextContent("Miembros: 1");
     expect(report).toHaveTextContent("Visitantes: 1");
-    await screen.findByText("Asistencia registrada.");
+    await screen.findByText("Asistencia registrada");
   });
 
   it("shows age indicators next to the corresponding names in the printable list", () => {
@@ -313,7 +313,7 @@ describe("AttendanceClient", () => {
       expect(setAttendanceMock).toHaveBeenCalledWith(todayString, "p3", true);
     });
 
-    expect(await screen.findByText("Asistencia registrada.")).toBeInTheDocument();
+    expect(await screen.findByText("Asistencia registrada")).toBeInTheDocument();
 
     fireEvent.click(screen.getAllByRole("checkbox")[0]);
     expect(screen.getByText("Asistentes: 1", { selector: "span" })).toBeInTheDocument();
@@ -323,10 +323,10 @@ describe("AttendanceClient", () => {
       expect(setAttendanceMock).toHaveBeenLastCalledWith(todayString, "p1", false);
     });
 
-    expect(await screen.findByText("Asistencia eliminada.")).toBeInTheDocument();
+    expect(await screen.findByText("Asistencia eliminada")).toBeInTheDocument();
 
     fireEvent.click(screen.getAllByRole("checkbox")[0]);
-    expect(await screen.findByText("Asistencia eliminada.")).toBeInTheDocument();
+    expect(await screen.findByText("Asistencia eliminada")).toBeInTheDocument();
     expect(setAttendanceMock).toHaveBeenLastCalledWith(todayString, "p3", false);
   });
 
@@ -380,13 +380,13 @@ describe("AttendanceClient", () => {
 
     fireEvent.change(screen.getByRole("textbox", { name: "Buscar Persona" }), { target: { value: "" } });
     fireEvent.click(screen.getByRole("checkbox", { name: /Ana Perez/ }));
-    await screen.findByText("Asistencia eliminada.");
+    await screen.findByText("Asistencia eliminada");
     fireEvent.click(screen.getByRole("button", { name: "Ver resumen de asistencia" }));
     expect(within(dialog).getByText("Miembros").nextElementSibling).toHaveTextContent("0 (0.0%)");
     expect(within(dialog).getByText("Asistentes").nextElementSibling).toHaveTextContent("1 (33.3%)");
     fireEvent.click(within(dialog).getByRole("button", { name: "Cerrar" }));
     fireEvent.click(screen.getByRole("checkbox", { name: /Luis Mora/ }));
-    await screen.findByText("Asistencia eliminada.");
+    await screen.findByText("Asistencia eliminada");
     expect(screen.queryByRole("button", { name: "Ver resumen de asistencia" })).not.toBeInTheDocument();
     expect(within(dialog).getByText("Asistentes").nextElementSibling).toHaveTextContent("0");
     expect(dialog).not.toHaveTextContent("%");
@@ -656,7 +656,7 @@ describe("AttendanceClient", () => {
         await Promise.resolve();
       });
 
-      expect(screen.getByText("Asistencia registrada.")).toBeInTheDocument();
+      expect(screen.getByText("Asistencia registrada")).toBeInTheDocument();
 
       await act(async () => {
         await vi.advanceTimersByTimeAsync(2500);
@@ -666,7 +666,7 @@ describe("AttendanceClient", () => {
         await vi.advanceTimersByTimeAsync(1);
       });
 
-      expect(screen.queryByText("Asistencia registrada.")).not.toBeInTheDocument();
+      expect(screen.queryByText("Asistencia registrada")).not.toBeInTheDocument();
     } finally {
       vi.useRealTimers();
     }

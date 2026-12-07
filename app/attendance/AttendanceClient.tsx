@@ -147,7 +147,7 @@ export default function AttendanceClient({ people, initialLogs, currentDate, ser
     const result = await setAttendance(dateKey, personId, attended);
 
     if (result.success) {
-      setMessage(attended ? "Asistencia registrada." : "Asistencia eliminada.");
+      setMessage(attended ? "Asistencia registrada" : "Asistencia eliminada");
     } else {
       setAttendedIdsByDate((prev) => {
         const revertedIds = new Set(prev[dateKey] ?? initialLogs.map((log) => log.person_id));
@@ -258,10 +258,12 @@ export default function AttendanceClient({ people, initialLogs, currentDate, ser
             {message && <p className="text-sm font-medium text-green-600 dark:text-green-400 sm:whitespace-nowrap">{message}</p>}
 
             {isSelectedToday ? (
-              <p className="text-sm italic text-zinc-500 dark:text-zinc-400">
-                <span className="sm:hidden">Guardado automático</span>
-                <span className="hidden sm:inline">Los cambios se guardan automáticamente</span>
-              </p>
+              !!!message && (
+                <p className="text-sm italic text-zinc-500 dark:text-zinc-400">
+                  <span className="sm:hidden">Guardado automático</span>
+                  <span className="hidden sm:inline">Los cambios se guardan automáticamente</span>
+                </p>
+              )
             ) : (
               <p className="text-sm italic text-zinc-500 dark:text-zinc-400">
                 Solo consulta
@@ -413,8 +415,8 @@ export default function AttendanceClient({ people, initialLogs, currentDate, ser
               return (
                 <div key={label} className={isTotal ? "border-t-2 border-zinc-300 pt-3 dark:border-zinc-600" : ""}>
                   <div className={`flex items-center justify-between gap-3 rounded-lg px-3 py-2 ${isTotal
-                      ? "bg-green-100 text-green-900 dark:bg-green-900/40 dark:text-green-200"
-                      : "bg-zinc-100 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200"
+                    ? "bg-green-100 text-green-900 dark:bg-green-900/40 dark:text-green-200"
+                    : "bg-zinc-100 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200"
                     }`}>
                     <dt className="flex items-center gap-2 font-semibold">
                       <span aria-hidden="true" className="w-4 text-center text-lg font-bold text-green-700 dark:text-green-400">
