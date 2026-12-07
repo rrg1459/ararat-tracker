@@ -83,6 +83,7 @@ describe("AttendanceCharts", () => {
     );
 
     expect(screen.getByText("Tendencia de Asistencia")).toBeInTheDocument();
+    expect(screen.getByText("Evolución del flujo de miembros vs visitantes cada domingo")).toBeInTheDocument();
     expect(screen.getByText("Nuevos Visitantes por Mes")).toBeInTheDocument();
     expect(screen.getByText("Composición General")).toBeInTheDocument();
     expect(screen.getByText("Pasos de Fe y Peticiones")).toBeInTheDocument();

@@ -77,7 +77,7 @@ export default function AttendanceCharts({
       {/* 📈 GRÁFICO 1: TENDENCIA DE ASISTENCIA */}
       <div className="bg-white dark:bg-zinc-800 p-3 sm:p-5 rounded-xl border border-zinc-200 dark:border-zinc-700 shadow-sm col-span-1 md:col-span-2">
         <h3 className="text-base font-bold mb-1 text-zinc-800 dark:text-zinc-100">Tendencia de Asistencia</h3>
-        <p className="text-xs text-zinc-500 dark:text-zinc-400 mb-4">Evolución del flujo de miembros vs visitantes por reunión</p>
+        <p className="text-xs text-zinc-500 dark:text-zinc-400 mb-4">Evolución del flujo de miembros vs visitantes cada domingo</p>
         <div className="w-full h-[300px]">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart
