@@ -1,5 +1,5 @@
 <div style="display: flex; justify-content: center; align-items: center; gap: 16px;">
-  <img src="public/ararat.png" alt="Logo de Iglesia Ararat" width="90">
+  <img src="ararat.png" alt="Logo de Iglesia Ararat" width="90">
   <div>
     <h2>Control de Asistencia de Ararat</h2>
     <h3>Manual de usuario - 7 de diciembre de 2026</h3>
