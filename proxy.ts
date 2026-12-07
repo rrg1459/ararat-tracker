@@ -66,6 +66,6 @@ export async function proxy(request: NextRequest) {
 // Configura qué rutas va a interceptar el proxy (básicamente todo excepto archivos públicos)
 export const config = {
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|manifest.json|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    '/((?!_next/static|_next/image|favicon.ico|manifest.json|user-manual\\.pdf$|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
   ],
 }
