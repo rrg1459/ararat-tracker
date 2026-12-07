@@ -2,7 +2,7 @@
   <img src="public/ararat.png" alt="Logo de Iglesia Ararat" width="90">
   <div>
     <h2>Control de Asistencia de Ararat</h2>
-    <h2>(Manual de usuario)</h2>
+    <h3>Manual de usuario - 7 de diciembre de 2026</h3>
   </div>
 </div>
 
@@ -105,8 +105,8 @@ Acceda mediante el icono de administración del encabezado.
 
 ### Métricas y gráficos
 
-- **Métricas:** muestra totales de miembros y visitantes, promedio de asistencia de los domingos con registros y cifras de visitantes. Los indicadores de nuevos visitantes cuentan registros de asistencia de personas que actualmente tienen marcada la opción **Visitante por primera vez**; no necesariamente cuentan personas únicas ni su primera visita real.
-- **Gráficos:** muestra tendencia de asistencia, visitantes por mes, composición general y peticiones.
+- **Métricas:** muestra totales de miembros y visitantes, promedio de asistencia de _los domingos_ con registros y cifras de visitantes. Los indicadores de nuevos visitantes cuentan registros de asistencia de personas que actualmente tienen marcada la opción **Visitante por primera vez**; no necesariamente cuentan personas únicas ni su primera visita real.
+- **Gráficos:** muestra la tendencia de asistencia solo para _los domingos_, además de visitantes por mes, composición general y peticiones.
 
 ### Gestión de personas
 
