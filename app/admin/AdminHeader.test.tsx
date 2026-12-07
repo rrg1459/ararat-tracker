@@ -91,6 +91,16 @@ describe("AdminHeader", () => {
       .toHaveAttribute("href", `${window.location.origin}/user-manual.pdf`);
   });
 
+  it("offers the URL when neither sharing nor clipboard is available", () => {
+    vi.stubGlobal("navigator", {});
+    render(<AdminHeader userName="Admin" userRole="admin" />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Compartir manual de usuario" }));
+
+    expect(screen.getByRole("status")).toHaveTextContent("No se pudo copiar el enlace");
+    expect(screen.getByRole("link", { name: `${window.location.origin}/user-manual.pdf` })).toBeInTheDocument();
+  });
+
   it("offers the URL when sharing fails, but not when the user cancels", async () => {
     const share = vi.fn()
       .mockRejectedValueOnce(new DOMException("cancelled", "AbortError"))
