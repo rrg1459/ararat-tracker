@@ -307,7 +307,10 @@ describe("AttendanceClient", () => {
 
     fireEvent.click(screen.getAllByRole("checkbox")[1]);
     expect(screen.getByText("Asistentes: 2", { selector: "span" })).toBeInTheDocument();
-    expect(screen.getByText("Registrando asistencia...")).toBeInTheDocument();
+    expect(screen.getByText("Registrando asistencia...")).toHaveClass(
+      "text-green-600",
+      "dark:text-green-400",
+    );
 
     await waitFor(() => {
       expect(setAttendanceMock).toHaveBeenCalledWith(todayString, "p3", true);
@@ -317,13 +320,19 @@ describe("AttendanceClient", () => {
 
     fireEvent.click(screen.getAllByRole("checkbox")[0]);
     expect(screen.getByText("Asistentes: 1", { selector: "span" })).toBeInTheDocument();
-    expect(screen.getByText("Quitando asistencia...")).toBeInTheDocument();
+    expect(screen.getByText("Quitando asistencia...")).toHaveClass(
+      "text-red-600",
+      "dark:text-red-400",
+    );
 
     await waitFor(() => {
       expect(setAttendanceMock).toHaveBeenLastCalledWith(todayString, "p1", false);
     });
 
-    expect(await screen.findByText("Asistencia eliminada")).toBeInTheDocument();
+    expect(await screen.findByText("Asistencia eliminada")).toHaveClass(
+      "text-red-600",
+      "dark:text-red-400",
+    );
 
     fireEvent.click(screen.getAllByRole("checkbox")[0]);
     expect(await screen.findByText("Asistencia eliminada")).toBeInTheDocument();
@@ -349,7 +358,10 @@ describe("AttendanceClient", () => {
     expect(screen.getByText("Asistentes: 1", { selector: "span" })).toBeInTheDocument();
 
     await waitFor(() => {
-      expect(screen.getByText("Error al actualizar asistencia: database unavailable")).toBeInTheDocument();
+      expect(screen.getByText("Error al actualizar asistencia: database unavailable")).toHaveClass(
+        "text-red-600",
+        "dark:text-red-400",
+      );
     });
 
     expect(screen.getAllByRole("checkbox")[0]).not.toBeChecked();

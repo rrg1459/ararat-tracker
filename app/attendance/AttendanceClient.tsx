@@ -210,6 +210,10 @@ export default function AttendanceClient({ people, initialLogs, currentDate, ser
   const showPercentages = isSelectedToday && attendedIds.size > 0 && people.length > 0;
   const memberPercentage = showPercentages ? Number(((attendedMembers / people.length) * 100).toFixed(1)) : 0;
   const visitorPercentage = showPercentages ? Number(((attendedVisitors / people.length) * 100).toFixed(1)) : 0;
+  const isDestructiveMessage =
+    message === "Quitando asistencia..." ||
+    message === "Asistencia eliminada" ||
+    message.startsWith("Error al actualizar asistencia:");
   const summaryRows = [
     { label: "Miembros", count: attendedMembers, percentage: memberPercentage },
     { label: "Visitantes", count: attendedVisitors, percentage: visitorPercentage },
@@ -255,7 +259,17 @@ export default function AttendanceClient({ people, initialLogs, currentDate, ser
           </div>
 
           <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4">
-            {message && <p className="text-sm font-medium text-green-600 dark:text-green-400 sm:whitespace-nowrap">{message}</p>}
+            {message && (
+              <p
+                className={`text-sm font-medium sm:whitespace-nowrap ${
+                  isDestructiveMessage
+                    ? "text-red-600 dark:text-red-400"
+                    : "text-green-600 dark:text-green-400"
+                }`}
+              >
+                {message}
+              </p>
+            )}
 
             {isSelectedToday ? (
               !!!message && (
