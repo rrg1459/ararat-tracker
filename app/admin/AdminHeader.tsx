@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { CornerDownLeft, UsersRoundCollaboration } from "lucide-react";
+import { CornerDownLeft } from "lucide-react";
 import AraratLogo from "../components/AraratLogo";
 import FaSignOutAlt from "../svg/FaSignOutAlt";
+import UserManual from "../svg/UserManual";
 import { logout } from "../actions/actions";
 
 // import AppSettingsModal from "./AppSettingsModal";
@@ -103,7 +104,7 @@ export default function AdminHeader({
             title="Compartir manual de usuario"
             className="inline-flex items-center justify-center mr-3 rounded-md p-2 text-zinc-700 hover:bg-zinc-300 dark:text-zinc-200 dark:hover:bg-zinc-600 cursor-pointer"
           >
-            <UsersRoundCollaboration size={30} aria-hidden="true" />
+            <UserManual size={30} />
           </button>
           <form action={logout}>
             <button
