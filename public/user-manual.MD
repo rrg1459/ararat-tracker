@@ -2,7 +2,7 @@
   <img src="ararat.png" alt="Logo de Iglesia Ararat" width="90">
   <div>
     <h2>Control de Asistencia de Ararat</h2>
-    <h3>Manual de usuario - 7 de diciembre de 2026</h3>
+    <h3>Manual de usuario - 9 de diciembre de 2026</h3>
   </div>
 </div>
 
@@ -105,7 +105,7 @@ Acceda mediante el icono de administración <img src="administrador.png" alt="Ad
 
 ### Compartir el manual
 
-1. En el encabezado del panel administrativo, pulse el icono **Compartir manual de usuario** <img src="compartir.png" alt="Compartir manual de usuario" width="28" style="vertical-align: middle;">, junto al botón de salida.
+1. En el encabezado del panel administrativo, pulse el icono **Compartir manual de usuario** <img src="user-manual.png" alt="Compartir manual de usuario" width="28" style="vertical-align: middle;">, junto al botón de salida.
 2. Seleccione una de las aplicaciones disponibles para compartir el enlace al manual en PDF.
 
 Si el navegador no ofrece la opción de compartir, se copia el enlace para que pueda pegarlo en una red social o aplicación de mensajería. Si no es posible copiarlo, se muestra el enlace para abrirlo o copiarlo manualmente. El PDF es público: quien reciba el enlace puede consultarlo sin iniciar sesión.
