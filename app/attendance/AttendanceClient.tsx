@@ -234,8 +234,35 @@ export default function AttendanceClient({ people, initialLogs, currentDate, ser
         y += rowHeight + 4;
       }
 
-      pdf.save(`Asistencia-Ararat-${dateKey}.pdf`);
-      setMessage("PDF generado");
+      const filename = `Asistencia-Ararat-${dateKey}.pdf`;
+      const pdfBlob = pdf.output("blob") as Blob;
+      const pdfFile = new File([pdfBlob], filename, { type: "application/pdf" });
+      const shareData: ShareData = {
+        title: "Listado de asistencia",
+        text: `Asistencia de Ararat - ${dateKey}`,
+        files: [pdfFile],
+      };
+      const canShareFiles =
+        typeof navigator.share === "function" &&
+        typeof navigator.canShare === "function" &&
+        navigator.canShare(shareData);
+
+      if (canShareFiles) {
+        try {
+          await navigator.share(shareData);
+          setMessage("PDF compartido");
+        } catch (error) {
+          if (error instanceof Error && error.name === "AbortError") {
+            setMessage("");
+          } else {
+            pdf.save(filename);
+            setMessage("PDF generado");
+          }
+        }
+      } else {
+        pdf.save(filename);
+        setMessage("PDF generado");
+      }
     } catch (error) {
       console.error("Error generando PDF:", error);
       setMessage("No se pudo generar el PDF");

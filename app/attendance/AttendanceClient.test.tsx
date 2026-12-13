@@ -8,6 +8,7 @@ const {
   replaceMock,
   registerLocaleMock,
   pdfSaveMock,
+  pdfOutputMock,
 } = vi.hoisted(() => ({
   setAttendanceMock: vi.fn(),
   getRoleBadgeMock: vi.fn(),
@@ -15,6 +16,7 @@ const {
   replaceMock: vi.fn(),
   registerLocaleMock: vi.fn(),
   pdfSaveMock: vi.fn(),
+  pdfOutputMock: vi.fn(),
 }));
 const mockedRouter = { push: pushMock, replace: replaceMock };
 
@@ -48,6 +50,7 @@ vi.mock("jspdf", () => ({
     addImage = vi.fn();
     addPage = vi.fn();
     save = pdfSaveMock;
+    output = pdfOutputMock;
   },
 }));
 
@@ -125,6 +128,7 @@ function toDateString(date: Date): string {
 describe("AttendanceClient", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.unstubAllGlobals();
     window.history.replaceState({}, "", "/");
     Object.defineProperty(HTMLDialogElement.prototype, "showModal", {
       configurable: true,
@@ -136,6 +140,7 @@ describe("AttendanceClient", () => {
     });
 
     setAttendanceMock.mockResolvedValue({ success: true });
+    pdfOutputMock.mockReturnValue(new Blob(["pdf"], { type: "application/pdf" }));
     getRoleBadgeMock.mockImplementation((role: string) => ({
       label: role.toUpperCase(),
       classes: "bg-slate-100 text-slate-800",
@@ -278,6 +283,35 @@ describe("AttendanceClient", () => {
     fireEvent.click(screen.getByRole("button", { name: "Imprimir" }));
     await waitFor(() => {
       expect(pdfSaveMock).toHaveBeenCalledWith("Asistencia-Ararat-2026-07-15.pdf");
+    });
+  });
+
+  it("shares the PDF through the mobile share sheet when files are supported", async () => {
+    const share = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("navigator", {
+      ...navigator,
+      share,
+      canShare: () => true,
+    });
+
+    render(
+      <AttendanceClient
+        people={makePeople()}
+        initialLogs={[{ person_id: "p1" }]}
+        currentDate="2026-07-15"
+        serverToday="2026-07-15"
+        attendanceDates={[]}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Imprimir" }));
+
+    await waitFor(() => {
+      expect(share).toHaveBeenCalledWith(expect.objectContaining({
+        title: "Listado de asistencia",
+        text: "Asistencia de Ararat - 2026-07-15",
+        files: [expect.any(File)],
+      }));
     });
   });
 
