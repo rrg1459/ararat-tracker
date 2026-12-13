@@ -72,6 +72,24 @@ function formatPrintDate(date: Date) {
   return formattedDate.charAt(0).toUpperCase() + formattedDate.slice(1);
 }
 
+async function loadLogoDataUrl() {
+  try {
+    const response = await fetch("/ararat.png");
+    if (!response.ok) {
+      return null;
+    }
+    const blob = await response.blob();
+    return await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(blob);
+    });
+  } catch {
+    return null;
+  }
+}
+
 function AgeBadges({ lastName }: { lastName: string }) {
   return (
     <>
@@ -106,24 +124,9 @@ export default function AttendanceClient({ people, initialLogs, currentDate, ser
   const [attendedIdsByDate, setAttendedIdsByDate] = useState<Record<string, Set<string>>>({});
   const attendedIds = attendedIdsByDate[dateKey] ?? new Set(initialLogs.map((log) => log.person_id));
   const [pendingPersonIds, setPendingPersonIds] = useState<Set<string>>(new Set());
+  const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
   const [message, setMessage] = useState("");
-  const printTitle = useRef<{ original: string; current: string } | null>(null);
   const summaryDialog = useRef<HTMLDialogElement>(null);
-
-  useEffect(() => {
-    const restoreTitle = () => {
-      if (printTitle.current && document.title === printTitle.current.current) {
-        document.title = printTitle.current.original;
-      }
-      printTitle.current = null;
-    };
-
-    window.addEventListener("afterprint", restoreTitle);
-    return () => {
-      window.removeEventListener("afterprint", restoreTitle);
-      restoreTitle();
-    };
-  }, []);
 
   useEffect(() => {
     const localToday = format(new Date(), "yyyy-MM-dd");
@@ -151,11 +154,94 @@ export default function AttendanceClient({ people, initialLogs, currentDate, ser
   const hasRecords = isSelectedToday ? people.length > 0 : initialLogs.length > 0;
   const attendanceDateSet = new Set(attendanceDates);
 
-  function handlePrint() {
-    const title = `Asistencia-Ararat-${dateKey}`;
-    printTitle.current = { original: printTitle.current?.original ?? document.title, current: title };
-    document.title = title;
-    window.print();
+  async function handlePrint() {
+    if (isGeneratingPdf || attendedPeople.length === 0) {
+      return;
+    }
+
+    setIsGeneratingPdf(true);
+    setMessage("Generando PDF...");
+
+    try {
+      const { jsPDF } = await import("jspdf");
+      const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+      const margin = 12;
+      let y = 18;
+
+      pdf.setProperties({
+        title: `Asistencia-Ararat-${dateKey}`,
+      });
+
+      const logoDataUrl = await loadLogoDataUrl();
+      if (logoDataUrl) {
+        pdf.addImage(logoDataUrl, "PNG", margin, 8, 34, 34);
+        y = 18;
+      }
+
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(18);
+      pdf.text("Listado de asistencia", 112, y);
+      y += 9;
+
+      pdf.setFont("helvetica", "normal");
+      pdf.setFontSize(11);
+      pdf.text(selectedDate ? formatPrintDate(selectedDate) : dateKey, 112, y);
+      y = 50;
+      pdf.text(`Miembros: ${attendedPeople.filter((person) => person.person_type === "member").length} personas`, margin, y);
+      y += 6;
+      pdf.text(`Visitantes: ${attendedPeople.filter((person) => person.person_type === "visitor").length} personas`, margin, y);
+      y += 6;
+      pdf.text(`Total de asistentes: ${attendedPeople.length} personas`, margin, y);
+      y += 10;
+
+      pdf.setFont("helvetica", "bold");
+      pdf.text("Nombre", margin, y);
+      pdf.text("Teléfono", 112, y);
+      pdf.text("Tipo", 168, y);
+      y += 4;
+      pdf.setLineWidth(0.3);
+      pdf.line(margin, y, 198, y);
+      y += 7;
+
+      pdf.setFont("helvetica", "normal");
+      pdf.setFontSize(10);
+      for (const person of attendedPeople) {
+        if (y > 278) {
+          pdf.addPage();
+          y = 18;
+          pdf.setFont("helvetica", "bold");
+          pdf.text("Nombre", margin, y);
+          pdf.text("Teléfono", 112, y);
+          pdf.text("Tipo", 168, y);
+          y += 4;
+          pdf.line(margin, y, 198, y);
+          y += 7;
+          pdf.setFont("helvetica", "normal");
+        }
+
+        let ageLabel = "";
+        if (person.last_name.includes("(B)") || person.last_name.includes("(b)")) ageLabel = " (Bebé)";
+        if (person.last_name.includes("(N)") || person.last_name.includes("(n)")) ageLabel = " (Niño)";
+        if (person.last_name.includes("(A)") || person.last_name.includes("(a)")) ageLabel = " (Adolescente)";
+        const nameLines = pdf.splitTextToSize(`${person.first_name} ${person.last_name}${ageLabel}`, 92) as string[];
+        const phone = getDisplayPhone(person);
+        const role = getRoleBadge(person.person_type).label;
+        const rowHeight = Math.max(nameLines.length * 5, 7);
+
+        nameLines.forEach((line, index) => pdf.text(line, margin, y + index * 5));
+        pdf.text(phone, 112, y);
+        pdf.text(role, 168, y);
+        y += rowHeight + 4;
+      }
+
+      pdf.save(`Asistencia-Ararat-${dateKey}.pdf`);
+      setMessage("PDF generado");
+    } catch (error) {
+      console.error("Error generando PDF:", error);
+      setMessage("No se pudo generar el PDF");
+    } finally {
+      setIsGeneratingPdf(false);
+    }
   }
 
   async function handleCheckboxChange(personId: string) {
@@ -350,7 +436,7 @@ export default function AttendanceClient({ people, initialLogs, currentDate, ser
                         <button
                           type="button"
                           onClick={handlePrint}
-                          disabled={attendedPeople.length === 0 || pendingPersonIds.size > 0}
+                          disabled={attendedPeople.length === 0 || pendingPersonIds.size > 0 || isGeneratingPdf}
                           className="flex flex-none flex-nowrap items-center gap-1.5 whitespace-nowrap rounded-md bg-emerald-600 px-2 py-2 text-[14px] font-bold text-white shadow-sm transition-colors hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 sm:gap-2 sm:px-3 sm:text-sm disabled:cursor-not-allowed disabled:opacity-50"
                         >
                           <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

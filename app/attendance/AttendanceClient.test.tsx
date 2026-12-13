@@ -1,12 +1,20 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { setAttendanceMock, getRoleBadgeMock, pushMock, replaceMock, registerLocaleMock } = vi.hoisted(() => ({
+const {
+  setAttendanceMock,
+  getRoleBadgeMock,
+  pushMock,
+  replaceMock,
+  registerLocaleMock,
+  pdfSaveMock,
+} = vi.hoisted(() => ({
   setAttendanceMock: vi.fn(),
   getRoleBadgeMock: vi.fn(),
   pushMock: vi.fn(),
   replaceMock: vi.fn(),
   registerLocaleMock: vi.fn(),
+  pdfSaveMock: vi.fn(),
 }));
 const mockedRouter = { push: pushMock, replace: replaceMock };
 
@@ -20,6 +28,27 @@ vi.mock("../utils/person-role-badge", () => ({
 
 vi.mock("../components/AraratLogo", () => ({
   default: () => <span role="img" aria-label="Logo Iglesia Ararat" />,
+}));
+
+vi.mock("jspdf", () => ({
+  jsPDF: class {
+    internal = {
+      pageSize: {
+        getWidth: () => 210,
+        getHeight: () => 297,
+      },
+    };
+    setProperties = vi.fn();
+    setFont = vi.fn();
+    setFontSize = vi.fn();
+    setLineWidth = vi.fn();
+    text = vi.fn();
+    line = vi.fn();
+    splitTextToSize = (text: string) => [text];
+    addImage = vi.fn();
+    addPage = vi.fn();
+    save = pdfSaveMock;
+  },
 }));
 
 vi.mock("next/navigation", () => ({
@@ -113,10 +142,8 @@ describe("AttendanceClient", () => {
     }));
   });
 
-  it("prints all attendees for the selected date, independently of the search", () => {
-    const print = vi.spyOn(window, "print").mockImplementation(() => { });
-    try {
-      const { container } = render(
+  it("generates a PDF with all attendees for the selected date, independently of the search", async () => {
+    const { container } = render(
         <AttendanceClient
           people={makePeople()}
           initialLogs={[{ person_id: "p1" }, { person_id: "p2" }]}
@@ -133,7 +160,9 @@ describe("AttendanceClient", () => {
       expect(button.parentElement).toHaveClass("flex-nowrap", "whitespace-nowrap");
       expect(screen.getByText("Asistentes: 2", { selector: "span" })).toHaveClass("text-[13px]", "whitespace-nowrap");
       fireEvent.click(button);
-      expect(print).toHaveBeenCalledOnce();
+      await waitFor(() => {
+        expect(pdfSaveMock).toHaveBeenCalledWith("Asistencia-Ararat-2026-07-15.pdf");
+      });
 
       const report = container.querySelector("section[aria-label='Listado de asistencia para imprimir']") as HTMLElement;
       expect(report).toHaveClass("hidden", "print:block");
@@ -145,9 +174,6 @@ describe("AttendanceClient", () => {
       expect(report).toHaveTextContent("Ana Perez");
       expect(report).toHaveTextContent("Luis Mora");
       expect(report).not.toHaveTextContent("Carla Rivas");
-    } finally {
-      print.mockRestore();
-    }
   });
 
   it("shows a formatted phone in the printout, preferring cell phone", () => {
@@ -238,34 +264,21 @@ describe("AttendanceClient", () => {
     expect(rows.find((row) => row.textContent?.includes("David Soto"))?.cells[0]).toHaveTextContent(/^David Soto$/);
   });
 
-  it("uses the attendance date in the print title and restores the original title", () => {
-    const originalTitle = document.title;
-    document.title = "Título original";
-    const print = vi.spyOn(window, "print").mockImplementation(() => { });
-    try {
-      const props = {
-        people: makePeople(),
-        initialLogs: [{ person_id: "p1" }],
-        currentDate: "2026-07-15",
-        serverToday: toDateString(new Date()),
-        attendanceDates: [],
-      };
-      const { rerender, unmount } = render(<AttendanceClient {...props} />);
+  it("uses the attendance date in the PDF filename", async () => {
+    render(
+      <AttendanceClient
+        people={makePeople()}
+        initialLogs={[{ person_id: "p1" }]}
+        currentDate="2026-07-15"
+        serverToday="2026-07-15"
+        attendanceDates={[]}
+      />,
+    );
 
-      fireEvent.click(screen.getByRole("button", { name: "Imprimir" }));
-      expect(document.title).toBe("Asistencia-Ararat-2026-07-15");
-      fireEvent(window, new Event("afterprint"));
-      expect(document.title).toBe("Título original");
-
-      rerender(<AttendanceClient {...props} currentDate="2026-07-16" />);
-      fireEvent.click(screen.getByRole("button", { name: "Imprimir" }));
-      expect(document.title).toBe("Asistencia-Ararat-2026-07-16");
-      unmount();
-      expect(document.title).toBe("Título original");
-    } finally {
-      print.mockRestore();
-      document.title = originalTitle;
-    }
+    fireEvent.click(screen.getByRole("button", { name: "Imprimir" }));
+    await waitFor(() => {
+      expect(pdfSaveMock).toHaveBeenCalledWith("Asistencia-Ararat-2026-07-15.pdf");
+    });
   });
 
   it("prevents printing while an attendance change is being saved", async () => {
