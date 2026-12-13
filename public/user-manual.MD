@@ -50,6 +50,8 @@ En asistencia, gestión de personas y la pestaña **Personas** del panel adminis
 
 Cada cambio se guarda automáticamente y aparece un mensaje de confirmación o error; no hay un botón de guardar. Las personas marcadas aparecen primero. El contador **Asistentes**, cuando se muestra, indica el total de personas marcadas para la fecha, no solo las del filtro.
 
+En celulares, el botón de imprimir, el icono de resumen y los contadores **Asistentes** y **Total** se muestran juntos en una sola línea. Los textos se ajustan para mantener todos los controles visibles sin que se separen o se envuelvan.
+
 En la lista, la cédula solo se muestra si está registrada, sus cifras aparecen separadas por puntos y el prefijo `V-`, cuando existe, se muestra en mayúscula.
 
 Para el día de hoy y sin texto en el buscador, **Total** muestra el número de personas del directorio.
