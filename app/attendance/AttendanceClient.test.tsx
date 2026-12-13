@@ -70,6 +70,8 @@ import AttendanceClient from "./AttendanceClient";
 type Person = {
   id: string;
   id_number: string | null;
+  home_phone?: string | null;
+  cell_phone?: string | null;
   first_name: string;
   last_name: string;
   person_type: string;
@@ -133,7 +135,7 @@ describe("AttendanceClient", () => {
       const report = container.querySelector("section[aria-label='Listado de asistencia para imprimir']") as HTMLElement;
       expect(report).toHaveClass("hidden", "print:block");
       expect(within(report).getByRole("img", { name: "Logo Iglesia Ararat", hidden: true })).toBeInTheDocument();
-      expect(report).toHaveTextContent("Fecha: 15/07/2026");
+      expect(report).toHaveTextContent("Miércoles, 15 de julio de 2026");
       expect(report).toHaveTextContent("Asistentes: 2");
       expect(report).toHaveTextContent("Miembros: 1");
       expect(report).toHaveTextContent("Visitantes: 1");
@@ -145,13 +147,13 @@ describe("AttendanceClient", () => {
     }
   });
 
-  it("formats ID numbers and displays missing IDs only in the printout", () => {
+  it("shows a formatted phone in the printout, preferring cell phone", () => {
     const today = toDateString(new Date());
     const people = [
-      { ...makePeople()[0], id_number: "v-12345678" },
-      { ...makePeople()[1], id_number: "9.999.999" },
-      { ...makePeople()[2], id_number: null },
-      { id: "p4", id_number: "  ", first_name: "David", last_name: "Soto", person_type: "visitor", notes: null },
+      { ...makePeople()[0], home_phone: "0212-1111111", cell_phone: "0414-1234567" },
+      { ...makePeople()[1], home_phone: "0212-9999999", cell_phone: null },
+      { ...makePeople()[2], home_phone: null, cell_phone: null },
+      { id: "p4", id_number: "  ", home_phone: null, cell_phone: null, first_name: "David", last_name: "Soto", person_type: "visitor", notes: null },
     ];
     const { container } = render(
       <AttendanceClient
@@ -168,16 +170,16 @@ describe("AttendanceClient", () => {
       if (!element) throw new Error(`No se encontró la tarjeta de ${name}`);
       return element;
     };
-    expect(card("Ana Perez")).toHaveTextContent("Cédula: V-12.345.678");
-    expect(card("Luis Mora")).toHaveTextContent("Cédula: 9.999.999");
+    expect(card("Ana Perez")).toHaveTextContent("Cédula: V-123");
+    expect(card("Luis Mora")).toHaveTextContent("Cédula: V-999");
     expect(card("Carla Rivas")).not.toHaveTextContent("Cédula:");
     expect(card("David Soto")).not.toHaveTextContent("Cédula:");
 
     const rows = Array.from(container.querySelectorAll<HTMLTableRowElement>("section[aria-label='Listado de asistencia para imprimir'] tbody tr"));
-    expect(rows.find((row) => row.textContent?.includes("Ana Perez"))?.cells[1]).toHaveTextContent("V-12.345.678");
-    expect(rows.find((row) => row.textContent?.includes("Luis Mora"))?.cells[1]).toHaveTextContent("9.999.999");
-    expect(rows.find((row) => row.textContent?.includes("Carla Rivas"))?.cells[1]).toHaveTextContent("No registrada");
-    expect(rows.find((row) => row.textContent?.includes("David Soto"))?.cells[1]).toHaveTextContent("No registrada");
+    expect(rows.find((row) => row.textContent?.includes("Ana Perez"))?.cells[1]).toHaveTextContent("(0414)123-4567");
+    expect(rows.find((row) => row.textContent?.includes("Luis Mora"))?.cells[1]).toHaveTextContent("(0212)999-9999");
+    expect(rows.find((row) => row.textContent?.includes("Carla Rivas"))?.cells[1]).toHaveTextContent("sin telefono");
+    expect(rows.find((row) => row.textContent?.includes("David Soto"))?.cells[1]).toHaveTextContent("sin telefono");
   });
 
   it("updates printable member and visitor totals when attendance changes", async () => {

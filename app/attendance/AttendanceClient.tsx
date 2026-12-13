@@ -19,6 +19,8 @@ registerLocale("es", es);
 export interface Person {
   id: string;
   id_number: string | null; // Puede ser null si no está registrada
+  home_phone?: string | null;
+  cell_phone?: string | null;
   first_name: string;
   last_name: string;
   person_type: string;
@@ -35,6 +37,39 @@ interface AttendanceClientProps {
 
 function formatIdNumber(idNumber: string) {
   return idNumber.trim().replace(/^v-/i, "V-").replace(/(\d)(?=(?:\d{3})+(?!\d))/g, "$1.");
+}
+
+function formatPhone(phone: string | null | undefined) {
+  const digits = phone?.replace(/\D/g, "") ?? "";
+
+  if (digits.length === 11) {
+    return `(${digits.slice(0, 4)})${digits.slice(4, 7)}-${digits.slice(7)}`;
+  }
+
+  if (digits.length === 10) {
+    return `(${digits.slice(0, 3)})${digits.slice(3, 6)}-${digits.slice(6)}`;
+  }
+
+  return digits ? phone?.trim() ?? "sin telefono" : "sin telefono";
+}
+
+function getDisplayPhone(person: Person) {
+  const cellPhone = person.cell_phone?.trim();
+  if (cellPhone) {
+    return formatPhone(cellPhone);
+  }
+
+  const homePhone = person.home_phone?.trim();
+  if (homePhone) {
+    return formatPhone(homePhone);
+  }
+
+  return "sin telefono";
+}
+
+function formatPrintDate(date: Date) {
+  const formattedDate = format(date, "EEEE, d 'de' MMMM 'de' yyyy", { locale: es });
+  return formattedDate.charAt(0).toUpperCase() + formattedDate.slice(1);
 }
 
 function AgeBadges({ lastName }: { lastName: string }) {
@@ -460,7 +495,7 @@ export default function AttendanceClient({ people, initialLogs, currentDate, ser
           <AraratLogo size={60} priority />
           <div>
             <h2 className="text-xl font-bold">Listado de asistencia</h2>
-            <p>Fecha: {selectedDate ? format(selectedDate, "dd/MM/yyyy") : dateKey}</p>
+            <p>{selectedDate ? formatPrintDate(selectedDate) : dateKey}</p>
             <p>Asistentes: {attendedPeople.length} personas</p>
             <p>Miembros: {attendedPeople.filter((person) => person.person_type === "member").length} personas</p>
             <p>Visitantes: {attendedPeople.filter((person) => person.person_type === "visitor").length} personas</p>
@@ -470,7 +505,7 @@ export default function AttendanceClient({ people, initialLogs, currentDate, ser
           <thead>
             <tr className="border-b border-zinc-400 text-left">
               <th className="py-2 pr-3">Nombre</th>
-              <th className="py-2 pr-3">Cédula</th>
+              <th className="py-2 pr-3">Teléfono</th>
               <th className="py-2">Tipo</th>
             </tr>
           </thead>
@@ -481,7 +516,7 @@ export default function AttendanceClient({ people, initialLogs, currentDate, ser
                   {person.first_name} {person.last_name}
                   <AgeBadges lastName={person.last_name} />
                 </td>
-                <td className="py-2 pr-3">{person.id_number?.trim() ? formatIdNumber(person.id_number) : "No registrada"}</td>
+                <td className="py-2 pr-3">{getDisplayPhone(person)}</td>
                 <td className="py-2">{getRoleBadge(person.person_type).label}</td>
               </tr>
             ))}
