@@ -128,7 +128,10 @@ describe("AttendanceClient", () => {
 
       fireEvent.change(screen.getByRole("textbox", { name: "Buscar Persona" }), { target: { value: "ana" } });
       const button = screen.getByRole("button", { name: "Imprimir" });
-      expect(button).toHaveClass("hidden", "lg:inline-flex");
+      expect(button).toHaveClass("flex", "flex-none", "items-center", "whitespace-nowrap");
+      expect(button).toHaveClass("text-[14px]");
+      expect(button.parentElement).toHaveClass("flex-nowrap", "whitespace-nowrap");
+      expect(screen.getByText("Asistentes: 2", { selector: "span" })).toHaveClass("text-[13px]", "whitespace-nowrap");
       fireEvent.click(button);
       expect(print).toHaveBeenCalledOnce();
 

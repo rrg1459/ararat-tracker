@@ -296,11 +296,10 @@ export default function AttendanceClient({ people, initialLogs, currentDate, ser
           <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4">
             {message && (
               <p
-                className={`text-sm font-medium sm:whitespace-nowrap ${
-                  isDestructiveMessage
+                className={`text-sm font-medium sm:whitespace-nowrap ${isDestructiveMessage
                     ? "text-red-600 dark:text-red-400"
                     : "text-green-600 dark:text-green-400"
-                }`}
+                  }`}
               >
                 {message}
               </p>
@@ -345,37 +344,41 @@ export default function AttendanceClient({ people, initialLogs, currentDate, ser
                   <h3 className="hidden sm:block text-sm font-semibold uppercase tracking-wider text-zinc-400">
                     {isSelectedToday ? "Directorio" : "Asistentes"}
                   </h3>
-                  <div className="ml-auto flex flex-wrap items-center justify-end gap-2 sm:ml-0">
-                    <button
-                      type="button"
-                      onClick={handlePrint}
-                      disabled={attendedPeople.length === 0 || pendingPersonIds.size > 0}
-                      className="hidden lg:inline-flex items-center gap-2 rounded-md bg-emerald-600 px-3 py-2 text-sm font-bold text-white shadow-sm transition-colors hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
-                        <path d="M6 14h12v7H6zM18 12h.01" />
-                      </svg>
-                      Imprimir
-                    </button>
+                  <div className="ml-auto flex w-full flex-nowrap items-center justify-end gap-1 whitespace-nowrap sm:w-auto sm:gap-2">
                     {attendedIds.size > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => summaryDialog.current?.showModal()}
-                        aria-label="Ver resumen de asistencia"
-                        title="Ver resumen de asistencia"
-                        className="inline-flex items-center rounded-full bg-green-100 p-2 text-green-800 hover:bg-green-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600 dark:bg-green-900/40 dark:text-green-300 dark:hover:bg-green-900/60"
-                      >
-                        <Eye size={20} aria-hidden="true" />
-                      </button>
+                      <>
+                        <button
+                          type="button"
+                          onClick={handlePrint}
+                          disabled={attendedPeople.length === 0 || pendingPersonIds.size > 0}
+                          className="flex flex-none flex-nowrap items-center gap-1.5 whitespace-nowrap rounded-md bg-emerald-600 px-2 py-2 text-[14px] font-bold text-white shadow-sm transition-colors hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 sm:gap-2 sm:px-3 sm:text-sm disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                            <path d="M6 14h12v7H6zM18 12h.01" />
+                          </svg>
+                          <span className="hidden lg:inline-flex">
+                            Imprimir
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => summaryDialog.current?.showModal()}
+                          aria-label="Ver resumen de asistencia"
+                          title="Ver resumen de asistencia"
+                          className="inline-flex flex-none items-center rounded-full bg-green-100 p-1.5 text-green-800 hover:bg-green-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600 sm:p-2 dark:bg-green-900/40 dark:text-green-300 dark:hover:bg-green-900/60"
+                        >
+                          <Eye size={18} aria-hidden="true" />
+                        </button>
+                      </>
                     )}
                     {attendedIds.size > 0 && (
-                      <span className="text-xs sm:text-sm font-medium bg-zinc-100 text-zinc-700 dark:bg-zinc-700 dark:text-zinc-200 px-2.5 py-0.5 rounded-full">
+                      <span className="flex-none whitespace-nowrap rounded-full bg-zinc-100 px-1.5 py-0.5 text-[13px] font-medium text-zinc-700 sm:px-2.5 sm:text-sm dark:bg-zinc-700 dark:text-zinc-200">
                         Asistentes: {attendedIds.size}
                       </span>
                     )}
                     {isSelectedToday && searchTerm.trim().length === 0 && (
-                      <span className="text-xs sm:text-sm font-medium bg-zinc-100 text-zinc-700 dark:bg-zinc-700 dark:text-zinc-200 px-2.5 py-0.5 rounded-full">
+                      <span className="flex-none whitespace-nowrap rounded-full bg-zinc-100 px-1.5 py-0.5 text-[13px] font-medium text-zinc-700 sm:px-2.5 sm:text-sm dark:bg-zinc-700 dark:text-zinc-200">
                         Total: {visiblePeople.length}
                       </span>
                     )}
