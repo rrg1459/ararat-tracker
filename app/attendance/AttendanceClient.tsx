@@ -40,17 +40,17 @@ function formatIdNumber(idNumber: string) {
 function AgeBadges({ lastName }: { lastName: string }) {
   return (
     <>
-      {lastName.includes("(B)") && (
+      {(lastName.includes("(B)") || lastName.includes("(b)")) && (
         <span className="bg-sky-100 text-sky-800 dark:bg-sky-900/30 dark:text-sky-400 text-[10px] px-2 py-0.5 rounded-full font-medium inline-flex items-center gap-0.5 print:ml-1 print:text-black">
           Bebé 👶
         </span>
       )}
-      {lastName.includes("(N)") && (
+      {(lastName.includes("(N)") || lastName.includes("(n)")) && (
         <span className="bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-400 text-[10px] px-2 py-0.5 rounded-full font-medium inline-flex items-center gap-0.5 print:ml-1 print:text-black">
           Niño 👦
         </span>
       )}
-      {lastName.includes("(A)") && (
+      {(lastName.includes("(A)") || lastName.includes("(a)")) && (
         <span className="bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-400 text-[10px] px-2 py-0.5 rounded-full font-medium inline-flex items-center gap-0.5 print:ml-1 print:text-black">
           Adolescente 👱
         </span>
