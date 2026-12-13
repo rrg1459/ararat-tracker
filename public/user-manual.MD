@@ -72,11 +72,11 @@ Para cerrar el resumen, pulse **Cerrar**, haga clic fuera del cuadro o presione 
 
 1. En una pantalla de escritorio, seleccione la fecha de asistencia que desea consultar.
 2. Pulse el botón <img src="imprimir.png" alt="Botón Imprimir" width="90" style="vertical-align: middle;">, junto a los contadores.
-3. En el diálogo del navegador, seleccione **Guardar como PDF** y confirme dónde guardar el archivo.
+3. Espere a que se genere el archivo y confirme dónde guardarlo si el navegador solicita una ubicación.
 
-El botón aparece en pantallas grandes y está deshabilitado si no hay asistentes disponibles o mientras se guarda un cambio. Puede imprimir tanto la asistencia de hoy como la de fechas anteriores.
+El botón aparece solo cuando hay asistentes y está deshabilitado mientras se guarda un cambio o se genera el PDF. Puede generar el archivo tanto para la asistencia de hoy como para fechas anteriores.
 
-El listado incluye el logo de Ararat, la fecha completa en español y el total de asistentes y los totales de miembros y visitantes. Por ejemplo, se muestra `Domingo, 13 de diciembre de 2026`. Los líderes se incluyen en el total general, pero no en los totales de miembros o visitantes. Cada fila muestra nombre, teléfono y tipo de persona, y señala junto al nombre si es **Bebé**, **Niño** o **Adolescente**.
+El PDF incluye el logo de la iglesia a la izquierda y, a la derecha, el título y la fecha completa en español. Debajo del logo aparecen primero los totales de miembros y visitantes y, al final, el **Total de asistentes**. Por ejemplo, la fecha se muestra `Domingo, 13 de diciembre de 2026`. Los líderes se incluyen en el total general, pero no en los totales de miembros o visitantes. Cada fila muestra nombre, teléfono y tipo de persona, y señala junto al nombre si es **Bebé**, **Niño** o **Adolescente**.
 
 En la columna **Teléfono** se muestra primero el teléfono celular y, si no está registrado, el teléfono de casa. Si no tiene ninguno de los dos, muestra `sin telefono`. Los números se presentan con el formato `(999)999-9999`. Se incluyen todos los asistentes de la fecha, aunque haya una búsqueda activa.
 
