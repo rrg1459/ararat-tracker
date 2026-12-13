@@ -282,8 +282,9 @@ describe("AttendanceClient", () => {
       />,
     );
 
-    expect(screen.getByRole("button", { name: "Imprimir" })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "Imprimir" })).not.toBeInTheDocument();
     fireEvent.click(screen.getAllByRole("checkbox")[0]);
+    expect(screen.getByRole("button", { name: "Imprimir" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Imprimir" })).toBeDisabled();
     await act(async () => finishSave({ success: true }));
     expect(screen.getByRole("button", { name: "Imprimir" })).toBeEnabled();
