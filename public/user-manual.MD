@@ -72,7 +72,7 @@ Para cerrar el resumen, pulse **Cerrar**, haga clic fuera del cuadro o presione 
 
 1. En una pantalla de escritorio, seleccione la fecha de asistencia que desea consultar.
 2. Pulse el botón <img src="imprimir.png" alt="Botón Imprimir" width="90" style="vertical-align: middle;">, junto a los contadores.
-3. Espere a que se genere el archivo y confirme dónde guardarlo si el navegador solicita una ubicación.
+3. Espere a que se genere el archivo. En celular, el navegador puede abrir el menú de compartir para enviarlo por redes sociales, correo u otras aplicaciones. Si no ofrece compartir, confirme dónde guardar el PDF.
 
 El botón aparece solo cuando hay asistentes y está deshabilitado mientras se guarda un cambio o se genera el PDF. Puede generar el archivo tanto para la asistencia de hoy como para fechas anteriores.
 
