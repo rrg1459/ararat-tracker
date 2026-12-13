@@ -2,7 +2,7 @@
   <img src="ararat.png" alt="Logo de Iglesia Ararat" width="90">
   <div>
     <h2>Control de Asistencia de Ararat</h2>
-    <h3>Manual de usuario - 9 de diciembre de 2026</h3>
+    <h3>Manual de usuario - 13 de diciembre de 2026</h3>
   </div>
 </div>
 
@@ -74,7 +74,9 @@ Para cerrar el resumen, pulse **Cerrar**, haga clic fuera del cuadro o presione 
 
 El botón aparece en pantallas grandes y está deshabilitado si no hay asistentes disponibles o mientras se guarda un cambio. Puede imprimir tanto la asistencia de hoy como la de fechas anteriores.
 
-El listado incluye el logo de Ararat, la fecha, el total de asistentes y los totales de miembros y visitantes. Los líderes se incluyen en el total general, pero no en los totales de miembros o visitantes. Cada fila muestra nombre, cédula y tipo de persona, y señala junto al nombre si es **Bebé**, **Niño** o **Adolescente**. La cédula se muestra con puntos y, si no está registrada, aparece **No registrada**. Se incluyen todos los asistentes de la fecha, aunque haya una búsqueda activa.
+El listado incluye el logo de Ararat, la fecha completa en español y el total de asistentes y los totales de miembros y visitantes. Por ejemplo, se muestra `Domingo, 13 de diciembre de 2026`. Los líderes se incluyen en el total general, pero no en los totales de miembros o visitantes. Cada fila muestra nombre, teléfono y tipo de persona, y señala junto al nombre si es **Bebé**, **Niño** o **Adolescente**.
+
+En la columna **Teléfono** se muestra primero el teléfono celular y, si no está registrado, el teléfono de casa. Si no tiene ninguno de los dos, muestra `sin telefono`. Los números se presentan con el formato `(999)999-9999`. Se incluyen todos los asistentes de la fecha, aunque haya una búsqueda activa.
 
 El nombre sugerido incluye la fecha de asistencia, por ejemplo `Asistencia-Ararat-2026-07-15.pdf`. El navegador controla el nombre final del archivo.
 
