@@ -496,7 +496,6 @@ export default function AttendanceClient({ people, initialLogs, currentDate, ser
                           <span className="hidden lg:inline-flex">
                             Imprimir
                           </span>
-                          <span>X</span>
                         </button>
                         <button
                           type="button"
