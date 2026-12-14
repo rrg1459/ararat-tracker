@@ -272,7 +272,7 @@ export default function AttendanceClient({ people, initialLogs, currentDate, ser
         const members = attendedPeople.filter((person) => person.person_type === "member").length;
         const visitors = attendedPeople.filter((person) => person.person_type === "visitor").length;
         const telegramMessage = [
-          "📋 <b>Listado de asistencia impreso</b>",
+          "📋 <b>Listado de asistencia imp</b>",
           `${selectedDate ? formatPrintDate(selectedDate) : dateKey}`,
           `Miembros: ${members}`,
           `Visitantes: ${visitors}`,
