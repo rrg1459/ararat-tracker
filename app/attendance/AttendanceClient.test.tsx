@@ -333,6 +333,33 @@ describe("AttendanceClient", () => {
     expect(sendTelegramAttendanceChannelMock).toHaveBeenCalledOnce();
   });
 
+  it("notifies Telegram even when the mobile share sheet is cancelled", async () => {
+    const abortError = new Error("Share cancelled");
+    abortError.name = "AbortError";
+    const share = vi.fn().mockRejectedValue(abortError);
+    vi.stubGlobal("navigator", {
+      ...navigator,
+      share,
+      canShare: () => true,
+    });
+
+    render(
+      <AttendanceClient
+        people={makePeople()}
+        initialLogs={[{ person_id: "p1" }]}
+        currentDate="2026-07-15"
+        serverToday="2026-07-15"
+        attendanceDates={[]}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Imprimir" }));
+
+    expect(await screen.findByText("PDF generado y notificado")).toBeInTheDocument();
+    expect(pdfSaveMock).toHaveBeenCalledWith("Asistencia-Ararat-2026-07-15.pdf");
+    expect(sendTelegramAttendanceChannelMock).toHaveBeenCalledOnce();
+  });
+
   it("keeps PDF generation successful when the Telegram notification fails", async () => {
     const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
     sendTelegramAttendanceChannelMock.mockRejectedValueOnce(new Error("Telegram no disponible"));

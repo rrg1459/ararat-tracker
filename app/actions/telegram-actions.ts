@@ -12,6 +12,7 @@ async function sendTelegramMessageToChat(message: string, chatId: string | undef
   const response = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
+    cache: 'no-store',
     body: JSON.stringify({
       chat_id: chatId,
       text: message,
@@ -19,7 +20,12 @@ async function sendTelegramMessageToChat(message: string, chatId: string | undef
     }),
   });
 
-  const data = await response.json();
+  let data: { ok?: boolean; description?: string };
+  try {
+    data = await response.json();
+  } catch {
+    throw new Error(`Telegram respondió sin JSON válido (HTTP ${response.status}).`);
+  }
 
   if (!data.ok) {
     throw new Error(`Error de Telegram: ${data.description}`);

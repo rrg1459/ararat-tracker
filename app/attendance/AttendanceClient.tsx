@@ -243,50 +243,48 @@ export default function AttendanceClient({ people, initialLogs, currentDate, ser
         text: `Asistencia de Ararat - ${dateKey}`,
         files: [pdfFile],
       };
+      const members = attendedPeople.filter((person) => person.person_type === "member").length;
+      const visitors = attendedPeople.filter((person) => person.person_type === "visitor").length;
+      const telegramMessage = [
+        "📋 <b>Listado de asistencia impreso</b>",
+        `${selectedDate ? formatPrintDate(selectedDate) : dateKey}`,
+        `Miembros: ${members}`,
+        `Visitantes: ${visitors}`,
+        `-------------`,
+        `Total: ${attendedPeople.length}`,
+      ].join("\n");
+      const telegramNotification = sendTelegramAttendanceChannel(telegramMessage)
+        .then(() => true)
+        .catch((error) => {
+          console.error("Error notificando el listado de asistencia por Telegram:", error);
+          return false;
+        });
       const canShareFiles =
         typeof navigator.share === "function" &&
         typeof navigator.canShare === "function" &&
         navigator.canShare(shareData);
-      let pdfWasGenerated = false;
       let pdfWasShared = false;
 
       if (canShareFiles) {
         try {
           await navigator.share(shareData);
-          pdfWasGenerated = true;
           pdfWasShared = true;
         } catch (error) {
           if (error instanceof Error && error.name === "AbortError") {
-            setMessage("");
+            pdf.save(filename);
           } else {
             pdf.save(filename);
-            pdfWasGenerated = true;
           }
         }
       } else {
         pdf.save(filename);
-        pdfWasGenerated = true;
       }
 
-      if (pdfWasGenerated) {
-        const members = attendedPeople.filter((person) => person.person_type === "member").length;
-        const visitors = attendedPeople.filter((person) => person.person_type === "visitor").length;
-        const telegramMessage = [
-          "📋 <b>Listado de asistencia imp</b>",
-          `${selectedDate ? formatPrintDate(selectedDate) : dateKey}`,
-          `Miembros: ${members}`,
-          `Visitantes: ${visitors}`,
-          `-------------`,
-          `Total: ${attendedPeople.length}`,
-        ].join("\n");
-
-        try {
-          await sendTelegramAttendanceChannel(telegramMessage);
-          setMessage(pdfWasShared ? "PDF compartido y notificado" : "PDF generado y notificado");
-        } catch (error) {
-          console.error("Error notificando el listado de asistencia por Telegram:", error);
-          setMessage("PDF generado; no se pudo enviar el aviso por Telegram");
-        }
+      const telegramWasSent = await telegramNotification;
+      if (telegramWasSent) {
+        setMessage(pdfWasShared ? "PDF compartido y notificado" : "PDF generado y notificado");
+      } else {
+        setMessage("PDF generado; no se pudo enviar el aviso por Telegram");
       }
     } catch (error) {
       console.error("Error generando PDF:", error);
@@ -498,6 +496,7 @@ export default function AttendanceClient({ people, initialLogs, currentDate, ser
                           <span className="hidden lg:inline-flex">
                             Imprimir
                           </span>
+                          <span>X</span>
                         </button>
                         <button
                           type="button"
