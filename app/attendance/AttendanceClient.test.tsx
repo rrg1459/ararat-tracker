@@ -9,6 +9,7 @@ const {
   registerLocaleMock,
   pdfSaveMock,
   pdfOutputMock,
+  sendTelegramAttendanceChannelMock,
 } = vi.hoisted(() => ({
   setAttendanceMock: vi.fn(),
   getRoleBadgeMock: vi.fn(),
@@ -17,11 +18,16 @@ const {
   registerLocaleMock: vi.fn(),
   pdfSaveMock: vi.fn(),
   pdfOutputMock: vi.fn(),
+  sendTelegramAttendanceChannelMock: vi.fn(),
 }));
 const mockedRouter = { push: pushMock, replace: replaceMock };
 
 vi.mock("../actions/actions", () => ({
   setAttendance: setAttendanceMock,
+}));
+
+vi.mock("../actions/telegram-actions", () => ({
+  sendTelegramAttendanceChannel: sendTelegramAttendanceChannelMock,
 }));
 
 vi.mock("../utils/person-role-badge", () => ({
@@ -140,6 +146,7 @@ describe("AttendanceClient", () => {
     });
 
     setAttendanceMock.mockResolvedValue({ success: true });
+    sendTelegramAttendanceChannelMock.mockResolvedValue({ success: true });
     pdfOutputMock.mockReturnValue(new Blob(["pdf"], { type: "application/pdf" }));
     getRoleBadgeMock.mockImplementation((role: string) => ({
       label: role.toUpperCase(),
@@ -167,6 +174,16 @@ describe("AttendanceClient", () => {
       fireEvent.click(button);
       await waitFor(() => {
         expect(pdfSaveMock).toHaveBeenCalledWith("Asistencia-Ararat-2026-07-15.pdf");
+      });
+      await waitFor(() => {
+        expect(sendTelegramAttendanceChannelMock).toHaveBeenCalledWith([
+          "📋 <b>Listado de asistencia impreso</b>",
+          "Miércoles, 15 de julio de 2026",
+          "Miembros: 1",
+          "Visitantes: 1",
+          "-------------",
+          "Total: 2",
+        ].join("\n"));
       });
 
       const report = container.querySelector("section[aria-label='Listado de asistencia para imprimir']") as HTMLElement;
@@ -313,6 +330,32 @@ describe("AttendanceClient", () => {
         files: [expect.any(File)],
       }));
     });
+    expect(sendTelegramAttendanceChannelMock).toHaveBeenCalledOnce();
+  });
+
+  it("keeps PDF generation successful when the Telegram notification fails", async () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    sendTelegramAttendanceChannelMock.mockRejectedValueOnce(new Error("Telegram no disponible"));
+
+    render(
+      <AttendanceClient
+        people={makePeople()}
+        initialLogs={[{ person_id: "p1" }]}
+        currentDate="2026-07-15"
+        serverToday="2026-07-15"
+        attendanceDates={[]}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Imprimir" }));
+
+    expect(await screen.findByText("PDF generado; no se pudo enviar el aviso por Telegram")).toBeInTheDocument();
+    expect(pdfSaveMock).toHaveBeenCalledWith("Asistencia-Ararat-2026-07-15.pdf");
+    expect(consoleError).toHaveBeenCalledWith(
+      "Error notificando el listado de asistencia por Telegram:",
+      expect.any(Error),
+    );
+    consoleError.mockRestore();
   });
 
   it("prevents printing while an attendance change is being saved", async () => {

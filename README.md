@@ -32,6 +32,8 @@ los líderes se cuentan en el total general.
 El botón se habilita cuando hay asistentes y no hay cambios pendientes de guardar.
 El nombre sugerido para el PDF incluye la fecha de asistencia (por ejemplo,
 `Asistencia-Ararat-2026-07-15.pdf`); el navegador controla el nombre final.
+Al generar o compartir el PDF se envía al canal de Telegram de asistencia un
+resumen con la fecha y los totales de miembros, visitantes y asistentes.
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 

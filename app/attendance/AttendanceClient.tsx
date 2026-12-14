@@ -3,6 +3,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react"; // 1. Importamos useTransition
 import { setAttendance } from "../actions/actions";
+import { sendTelegramAttendanceChannel } from "../actions/telegram-actions";
 import { getRoleBadge } from "../utils/person-role-badge";
 import PersonSearch, { filterPeopleBySearch, isPersonSearchActive } from "../components/PersonSearch";
 import DatePicker, { registerLocale } from "react-datepicker";
@@ -246,22 +247,46 @@ export default function AttendanceClient({ people, initialLogs, currentDate, ser
         typeof navigator.share === "function" &&
         typeof navigator.canShare === "function" &&
         navigator.canShare(shareData);
+      let pdfWasGenerated = false;
+      let pdfWasShared = false;
 
       if (canShareFiles) {
         try {
           await navigator.share(shareData);
-          setMessage("PDF compartido");
+          pdfWasGenerated = true;
+          pdfWasShared = true;
         } catch (error) {
           if (error instanceof Error && error.name === "AbortError") {
             setMessage("");
           } else {
             pdf.save(filename);
-            setMessage("PDF generado");
+            pdfWasGenerated = true;
           }
         }
       } else {
         pdf.save(filename);
-        setMessage("PDF generado");
+        pdfWasGenerated = true;
+      }
+
+      if (pdfWasGenerated) {
+        const members = attendedPeople.filter((person) => person.person_type === "member").length;
+        const visitors = attendedPeople.filter((person) => person.person_type === "visitor").length;
+        const telegramMessage = [
+          "📋 <b>Listado de asistencia impreso</b>",
+          `${selectedDate ? formatPrintDate(selectedDate) : dateKey}`,
+          `Miembros: ${members}`,
+          `Visitantes: ${visitors}`,
+          `-------------`,
+          `Total: ${attendedPeople.length}`,
+        ].join("\n");
+
+        try {
+          await sendTelegramAttendanceChannel(telegramMessage);
+          setMessage(pdfWasShared ? "PDF compartido y notificado" : "PDF generado y notificado");
+        } catch (error) {
+          console.error("Error notificando el listado de asistencia por Telegram:", error);
+          setMessage("PDF generado; no se pudo enviar el aviso por Telegram");
+        }
       }
     } catch (error) {
       console.error("Error generando PDF:", error);
@@ -410,8 +435,8 @@ export default function AttendanceClient({ people, initialLogs, currentDate, ser
             {message && (
               <p
                 className={`text-sm font-medium sm:whitespace-nowrap ${isDestructiveMessage
-                    ? "text-red-600 dark:text-red-400"
-                    : "text-green-600 dark:text-green-400"
+                  ? "text-red-600 dark:text-red-400"
+                  : "text-green-600 dark:text-green-400"
                   }`}
               >
                 {message}
