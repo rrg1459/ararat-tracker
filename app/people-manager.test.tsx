@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { format } from "date-fns";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -100,6 +100,7 @@ type Person = {
   person_type: string;
   address: string | null;
   city: string | null;
+  invited_by_id: string | null;
   is_first_time_visitor: boolean;
   comes_from_another_church: boolean;
   needs_prayer: boolean;
@@ -125,6 +126,7 @@ function makePerson(overrides: Partial<Person> = {}): Person {
     person_type: "visitor",
     address: "Calle 1",
     city: "Caracas",
+    invited_by_id: null,
     is_first_time_visitor: false,
     comes_from_another_church: false,
     needs_prayer: false,
@@ -152,6 +154,52 @@ describe("PeopleManager", () => {
 
   afterEach(() => {
     vi.useRealTimers();
+  });
+
+  it("shows a styled inviter button with the inviter's first name and surname", () => {
+    render(
+      <PeopleManager initialPeople={[
+        makePerson({
+          id: "invited",
+          first_name: "Maria",
+          last_name: "Gonzalez",
+          invited_by_id: "inviter",
+        }),
+        makePerson({
+          id: "inviter",
+          first_name: "Carlos Alberto",
+          last_name: "Perez Rodriguez",
+        }),
+      ]} />,
+    );
+
+    const inviterButton = screen.getByRole("button", {
+      name: "Invitado por Carlos Perez",
+    });
+    expect(inviterButton).toHaveAttribute("title", "Editar a Carlos Perez, quien realizó la invitación");
+
+    fireEvent.click(inviterButton);
+    expect(screen.getByText("Editando: Carlos Alberto")).toBeInTheDocument();
+  });
+
+  it("sorts invitadores alphabetically by name and surname", () => {
+    render(
+      <PeopleManager initialPeople={[
+        makePerson({ id: "p-carlos", first_name: "Carlos", last_name: "Zamora" }),
+        makePerson({ id: "p-ana", first_name: "Ana", last_name: "Perez" }),
+        makePerson({ id: "p-beto", first_name: "Beto", last_name: "Lopez" }),
+      ]} />,
+    );
+
+    const invitadorSelect = screen.getByRole("combobox", { name: "Persona que realizó la invitación" });
+
+    expect(Array.from(invitadorSelect.querySelectorAll("option")).map((option) => option.textContent)).toEqual([
+      "Sin invitador",
+      "Ana Perez",
+      "Beto Lopez",
+      "Carlos Zamora",
+    ]);
+
   });
 
   it("renders empty state when there are no people", () => {
@@ -234,26 +282,27 @@ describe("PeopleManager", () => {
       ]} />,
     );
     const search = screen.getByRole("textbox", { name: "Buscar Persona" });
+    const listSection = screen.getByText("Personas Registradas (2)").closest("section") as HTMLElement;
 
     fireEvent.change(search, { target: { value: "an" } });
     expect(screen.getByText("Escribe al menos 3 caracteres para activar el filtro.")).toBeInTheDocument();
-    expect(screen.getByText("Ana Perez")).toBeInTheDocument();
-    expect(screen.getByText("Luis Mora")).toBeInTheDocument();
+    expect(within(listSection).getByText("Ana Perez")).toBeInTheDocument();
+    expect(within(listSection).getByText("Luis Mora")).toBeInTheDocument();
 
     fireEvent.change(search, { target: { value: "ANA" } });
     expect(screen.getByText("Resultados: 1")).toBeInTheDocument();
-    expect(screen.getByText("Ana Perez")).toBeInTheDocument();
-    expect(screen.queryByText("Luis Mora")).not.toBeInTheDocument();
+    expect(within(listSection).getByText("Ana Perez")).toBeInTheDocument();
+    expect(within(listSection).queryByText("Luis Mora")).not.toBeInTheDocument();
 
     fireEvent.change(search, { target: { value: "mOr" } });
-    expect(screen.getByText("Luis Mora")).toBeInTheDocument();
-    expect(screen.queryByText("Ana Perez")).not.toBeInTheDocument();
+    expect(within(listSection).getByText("Luis Mora")).toBeInTheDocument();
+    expect(within(listSection).queryByText("Ana Perez")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Editar" }));
     expect(screen.getByText("Editando: Luis")).toBeInTheDocument();
 
     fireEvent.change(search, { target: { value: "123" } });
-    expect(screen.getByText("Ana Perez")).toBeInTheDocument();
-    expect(screen.queryByText("Luis Mora")).not.toBeInTheDocument();
+    expect(within(listSection).getByText("Ana Perez")).toBeInTheDocument();
+    expect(within(listSection).queryByText("Luis Mora")).not.toBeInTheDocument();
 
     fireEvent.change(search, { target: { value: "xyz" } });
     expect(screen.getByText("Resultados: 0")).toBeInTheDocument();
@@ -261,8 +310,8 @@ describe("PeopleManager", () => {
     expect(screen.getByText("Personas Registradas (2)")).toBeInTheDocument();
 
     fireEvent.change(search, { target: { value: "" } });
-    expect(screen.getByText("Ana Perez")).toBeInTheDocument();
-    expect(screen.getByText("Luis Mora")).toBeInTheDocument();
+    expect(screen.getAllByText("Ana Perez").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Luis Mora").length).toBeGreaterThan(0);
   });
 
   it("renders list details and role/age/tags for people", () => {
@@ -293,8 +342,8 @@ describe("PeopleManager", () => {
     render(<PeopleManager initialPeople={[baby, child]} />);
 
     expect(screen.getByText("Personas Registradas (2)")).toBeInTheDocument();
-    expect(screen.getByText("Bebe Uno")).toBeInTheDocument();
-    expect(screen.getByText("Nino Dos")).toBeInTheDocument();
+    expect(screen.getAllByText("Bebe Uno").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Nino Dos").length).toBeGreaterThan(0);
     expect(screen.getByText("Notas:")).toBeInTheDocument();
     expect(screen.getByText("Prefiere recibir una llamada por la tarde.")).toBeInTheDocument();
     expect(screen.queryAllByText("Notas:")).toHaveLength(1);

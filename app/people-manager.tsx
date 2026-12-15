@@ -6,6 +6,7 @@ import { getRoleBadge } from "./utils/person-role-badge";
 import PersonSearch, { filterPeopleBySearch, isPersonSearchActive } from "./components/PersonSearch";
 import DatePicker, { registerLocale } from "react-datepicker";
 import { format } from "date-fns";
+import { UserRoundPlus } from "lucide-react";
 
 import "react-datepicker/dist/react-datepicker.css";
 import { es } from "date-fns/locale";
@@ -24,6 +25,7 @@ interface Person {
   person_type: string;
   address?: string | null;
   city?: string | null;
+  invited_by_id?: string | null;
   is_first_time_visitor?: boolean;
   comes_from_another_church?: boolean;
   needs_prayer?: boolean;
@@ -75,6 +77,7 @@ export default function PeopleManager({ initialPeople, rangeMember, rangeLeader 
     person_type: HTMLSelectElement;
     address: HTMLInputElement;
     city: HTMLInputElement;
+    invited_by_id: HTMLSelectElement;
     notes: HTMLTextAreaElement;
   }
 
@@ -277,6 +280,7 @@ export default function PeopleManager({ initialPeople, rangeMember, rangeLeader 
       setPersonType(person.person_type);
       inputs.address.value = person.address || "";
       inputs.city.value = person.city || "";
+      inputs.invited_by_id.value = person.invited_by_id || "";
       inputs.notes.value = person.notes || "";
 
       setCheckboxes({
@@ -483,6 +487,31 @@ export default function PeopleManager({ initialPeople, rangeMember, rangeLeader 
             />
           </div>
 
+          <div>
+            <label className="block text-sm font-medium mb-1">Invitado por</label>
+            <select
+              name="invited_by_id"
+              aria-label="Persona que realizó la invitación"
+              defaultValue=""
+              className="w-full p-2 rounded-md border border-zinc-300 bg-transparent focus:outline-blue-500 text-zinc-900 dark:text-zinc-100"
+            >
+              <option value="" className="text-zinc-900">Sin invitador</option>
+              {initialPeople
+                .filter((person) => person.id !== editingPerson?.id)
+                .sort((first, second) =>
+                  new Intl.Collator("es", { sensitivity: "base" }).compare(
+                    `${first.first_name} ${first.last_name}`,
+                    `${second.first_name} ${second.last_name}`,
+                  )
+                )
+                .map((person) => (
+                  <option key={person.id} value={person.id} className="text-zinc-900">
+                    {person.first_name} {person.last_name}
+                  </option>
+                ))}
+            </select>
+          </div>
+
           {/* SECCIÓN: CHECKBOXES (En móvil van uno debajo del otro, en tablets/PC van en 2 columnas) */}
           <div className="bg-zinc-50 dark:bg-zinc-900/50 p-4 rounded-lg border border-zinc-200 dark:border-zinc-700/60 mt-2">
             <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-500 mb-3">Información y Necesidades Eclesiásticas</h3>
@@ -587,6 +616,11 @@ export default function PeopleManager({ initialPeople, rangeMember, rangeLeader 
               }
 
               const currentRole = getRoleBadge(person.person_type);
+              const inviter = person.invited_by_id
+                ? initialPeople.find((candidate) => candidate.id === person.invited_by_id)
+                : null;
+              const inviterFirstName = inviter?.first_name.trim().split(/\s+/)[0] ?? "";
+              const inviterLastName = inviter?.last_name.trim().split(/\s+/)[0] ?? "";
 
               return (
                 <div
@@ -617,10 +651,6 @@ export default function PeopleManager({ initialPeople, rangeMember, rangeLeader 
                       <span className={`inline-block text-[10px] px-2 py-0.5 rounded-full ${currentRole.classes}`}>
                         {currentRole.label}
                       </span>
-                      <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
-                        📅 Asistencias: <strong className="font-bold">{person.attendance_count ?? 0}</strong>
-                      </span>
-
                       {/* ETIQUETA DE EDAD */}
                       {(person.last_name.includes("(B)") || person.last_name.includes("(b)") || (age !== null && age >= 0 && age <= 3)) && (
                         <span className="bg-sky-100 text-sky-800 dark:bg-sky-900/30 dark:text-sky-400 text-[10px] px-2 py-0.5 rounded-full font-medium flex items-center gap-0.5">
@@ -654,6 +684,24 @@ export default function PeopleManager({ initialPeople, rangeMember, rangeLeader 
                         <span className="bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400 text-[10px] px-2 py-0.5 rounded-full font-medium">
                           Oración 🙏
                         </span>
+                      )}
+                    </div>
+                    <div className="mt-1.5 flex flex-col items-start gap-1">
+                      <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[11px] sm:text-[12px] font-medium px-2 py-1 rounded-md bg-blue-50 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                        📅 Asistencias: <strong className="font-bold">{person.attendance_count ?? 0}</strong>
+                      </span>
+                      {inviter && (
+                        <button
+                          type="button"
+                          onClick={() => handleEditClick(inviter)}
+                          disabled={isUpdating}
+                          title={`Editar a ${inviterFirstName} ${inviterLastName}, quien realizó la invitación`}
+                          aria-label={`Invitado por ${inviterFirstName} ${inviterLastName}`}
+                          className="inline-flex min-w-0 shrink items-center gap-1 whitespace-nowrap rounded-full border border-violet-200 bg-violet-50 px-2 py-1 text-[10px] sm:text-[11px] font-semibold text-violet-700 shadow-xs transition-colors hover:border-violet-300 hover:bg-violet-100 focus:outline-none focus:ring-2 focus:ring-violet-500/40 disabled:cursor-not-allowed disabled:opacity-50 dark:border-violet-700/60 dark:bg-violet-900/30 dark:text-violet-300 dark:hover:bg-violet-900/50"
+                        >
+                          <UserRoundPlus aria-hidden="true" className="h-3 w-3" />
+                          Invitado por {inviterFirstName} {inviterLastName}
+                        </button>
                       )}
                     </div>
                   </div>

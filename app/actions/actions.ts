@@ -58,6 +58,7 @@ export async function registerPerson(formData: FormData): Promise<RegisterPerson
   const personType = formData.get("person_type") as string;
   const address = formData.get("address") as string;       // Nuevo campo
   const city = formData.get("city") as string;             // Nuevo campo
+  const invitedById = formData.get("invited_by_id") as string;
   const notes = formData.get("notes") as string;           // Nuevo campo
 
   // Convertimos las casillas de verificación (Checkboxes) a Booleanos seguros
@@ -89,6 +90,7 @@ export async function registerPerson(formData: FormData): Promise<RegisterPerson
       person_type: personType,
       address: address || null,
       city: city || null,
+      invited_by_id: invitedById || null,
       is_first_time_visitor: isFirstTimeVisitor,
       comes_from_another_church: comesFromAnotherChurch,
       needs_prayer: needsPrayer,
@@ -146,6 +148,7 @@ export async function updatePerson(id: string, formData: FormData): Promise<{ su
   const personType = formData.get("person_type") as string;
   const address = formData.get("address") as string;
   const city = formData.get("city") as string;
+  const invitedById = formData.get("invited_by_id") as string;
   const notes = formData.get("notes") as string;
 
   // Convertimos las casillas de verificación (Checkboxes) a Booleanos seguros
@@ -177,6 +180,7 @@ export async function updatePerson(id: string, formData: FormData): Promise<{ su
       person_type: personType,
       address: address || null,
       city: city || null,
+      invited_by_id: invitedById || null,
       is_first_time_visitor: isFirstTimeVisitor,
       comes_from_another_church: comesFromAnotherChurch,
       needs_prayer: needsPrayer,
