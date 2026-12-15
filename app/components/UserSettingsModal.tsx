@@ -75,8 +75,6 @@ export default function UserSettingsModal({
         );
       }
 
-      console.log('Actualizando usuario:', { userId, editName, editEmail, editPassword });
-
       setEditPassword(''); // Limpiar contraseña después de guardar
       setSuccessMessage('Datos actualizados. Cerrando sesión...');
 
