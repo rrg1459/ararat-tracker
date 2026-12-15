@@ -11,7 +11,7 @@ import { useRouter } from "next/navigation";
 import AraratLogo from "../components/AraratLogo";
 
 import "react-datepicker/dist/react-datepicker.css";
-import { es } from "date-fns/locale";
+import { es, is } from "date-fns/locale";
 import { format } from "date-fns";
 import { Eye } from "lucide-react";
 
@@ -23,7 +23,9 @@ export interface Person {
   home_phone?: string | null;
   cell_phone?: string | null;
   birth_date?: string | null;
+  created_at?: string | null;
   attendance_count?: number;
+  invited_by_id?: string | null;
   first_name: string;
   last_name: string;
   person_type: string;
@@ -118,6 +120,12 @@ async function loadLogoDataUrl() {
   }
 }
 
+function getInviterName(inviter?: Person): string {
+  const firstName = inviter?.first_name.trim().split(/\s+/)[0] ?? "";
+  const lastName = inviter?.last_name.trim().split(/\s+/)[0] ?? "";
+  return [firstName, lastName].filter(Boolean).join(" ");
+}
+
 function AgeBadges({ lastName, age }: { lastName: string; age: number | null }) {
   return (
     <>
@@ -142,7 +150,6 @@ function AgeBadges({ lastName, age }: { lastName: string; age: number | null }) 
 
 export default function AttendanceClient({ people, initialLogs, currentDate, serverToday, attendanceDates }: AttendanceClientProps) {
 
-  console.log('AttendanceClient people-->: ', people);
   const router = useRouter();
   const [isPending, startTransition] = useTransition(); // 2. Inicializamos el hook de transición
 
@@ -249,6 +256,17 @@ export default function AttendanceClient({ people, initialLogs, currentDate, ser
           pdf.setFont("helvetica", "normal");
         }
 
+        let inviter: Person | undefined;
+        let inviterName = "";
+        const firstTime = format(selectedDate ? selectedDate : new Date(), "yyyyMMdd");
+        const created = person.created_at ? format(new Date(person.created_at), "yyyyMMdd") : "";
+        const isFirstTime = created === firstTime;
+
+        if (person.invited_by_id && isFirstTime) {
+          inviter = people.find(p => p.id === person.invited_by_id);
+          inviterName = getInviterName(inviter);
+        }
+
         let ageLabel = "";
         if (person.last_name.includes("(B)") || person.last_name.includes("(b)")) ageLabel = " (Bebé)";
         if (person.last_name.includes("(N)") || person.last_name.includes("(n)")) ageLabel = " (Niño)";
@@ -259,8 +277,22 @@ export default function AttendanceClient({ people, initialLogs, currentDate, ser
         const rowHeight = Math.max(nameLines.length * 5, 7);
 
         nameLines.forEach((line, index) => pdf.text(line, margin, y + index * 5));
+        if (inviterName) {
+          const lastNameLine = nameLines[nameLines.length - 1] ?? "";
+          const inviterY = y + (nameLines.length - 1) * 5;
+          const labelX = margin + pdf.getTextWidth(lastNameLine) + 2;
+          pdf.text("(", labelX, inviterY);
+          const labelTextX = labelX + pdf.getTextWidth("(");
+          pdf.setFont("helvetica", "italic");
+          pdf.text("invitado por:", labelTextX, inviterY);
+          const nameX = labelTextX + pdf.getTextWidth("invitado por: ");
+          pdf.setFont("helvetica", "normal");
+          pdf.text(inviterName, nameX, inviterY);
+          pdf.line(nameX, inviterY + 1, nameX + pdf.getTextWidth(inviterName), inviterY + 1);
+          pdf.text(")", nameX + pdf.getTextWidth(inviterName), inviterY);
+        }
         pdf.text(phone, 112, y);
-        pdf.text(role, 168, y);
+        pdf.text(isFirstTime ? "1ra vez" : role, 168, y);
         y += rowHeight + 4;
       }
 
