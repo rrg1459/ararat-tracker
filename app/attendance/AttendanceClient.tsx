@@ -22,6 +22,7 @@ export interface Person {
   id_number: string | null; // Puede ser null si no está registrada
   home_phone?: string | null;
   cell_phone?: string | null;
+  birth_date?: string | null;
   first_name: string;
   last_name: string;
   person_type: string;
@@ -68,6 +69,31 @@ function getDisplayPhone(person: Person) {
   return "sin telefono";
 }
 
+function calculateAge(birthDate: string | null | undefined, referenceDate: Date): number | null {
+  if (!birthDate) return null;
+
+  const [year, month, day] = birthDate.split("-").map(Number);
+  if (!year || !month || !day) return null;
+
+  const birth = new Date(year, month - 1, day);
+  if (
+    birth.getFullYear() !== year ||
+    birth.getMonth() !== month - 1 ||
+    birth.getDate() !== day ||
+    birth > referenceDate
+  ) {
+    return null;
+  }
+
+  let age = referenceDate.getFullYear() - birth.getFullYear();
+  const monthDifference = referenceDate.getMonth() - birth.getMonth();
+  if (monthDifference < 0 || (monthDifference === 0 && referenceDate.getDate() < birth.getDate())) {
+    age--;
+  }
+
+  return age;
+}
+
 function formatPrintDate(date: Date) {
   const formattedDate = format(date, "EEEE, d 'de' MMMM 'de' yyyy", { locale: es });
   return formattedDate.charAt(0).toUpperCase() + formattedDate.slice(1);
@@ -91,20 +117,20 @@ async function loadLogoDataUrl() {
   }
 }
 
-function AgeBadges({ lastName }: { lastName: string }) {
+function AgeBadges({ lastName, age }: { lastName: string; age: number | null }) {
   return (
     <>
-      {(lastName.includes("(B)") || lastName.includes("(b)")) && (
+      {(lastName.includes("(B)") || lastName.includes("(b)") || (age !== null && age >= 0 && age <= 3)) && (
         <span className="bg-sky-100 text-sky-800 dark:bg-sky-900/30 dark:text-sky-400 text-[10px] px-2 py-0.5 rounded-full font-medium inline-flex items-center gap-0.5 print:ml-1 print:text-black">
           Bebé 👶
         </span>
       )}
-      {(lastName.includes("(N)") || lastName.includes("(n)")) && (
+      {(lastName.includes("(N)") || lastName.includes("(n)") || (age !== null && age >= 4 && age <= 12)) && (
         <span className="bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-400 text-[10px] px-2 py-0.5 rounded-full font-medium inline-flex items-center gap-0.5 print:ml-1 print:text-black">
           Niño 👦
         </span>
       )}
-      {(lastName.includes("(A)") || lastName.includes("(a)")) && (
+      {(lastName.includes("(A)") || lastName.includes("(a)") || (age !== null && age >= 13 && age <= 17)) && (
         <span className="bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-400 text-[10px] px-2 py-0.5 rounded-full font-medium inline-flex items-center gap-0.5 print:ml-1 print:text-black">
           Adolescente 👱
         </span>
@@ -114,6 +140,8 @@ function AgeBadges({ lastName }: { lastName: string }) {
 }
 
 export default function AttendanceClient({ people, initialLogs, currentDate, serverToday, attendanceDates }: AttendanceClientProps) {
+
+  console.log('AttendanceClient people-->: ', people);
   const router = useRouter();
   const [isPending, startTransition] = useTransition(); // 2. Inicializamos el hook de transición
 
@@ -537,6 +565,8 @@ export default function AttendanceClient({ people, initialLogs, currentDate, ser
 
                   const currentRole = getRoleBadge(person.person_type);
 
+                  const age = calculateAge(person.birth_date, new Date());
+
                   return (
                     <label
                       key={person.id}
@@ -559,7 +589,7 @@ export default function AttendanceClient({ people, initialLogs, currentDate, ser
                         <div>
                           <p className="font-semibold text-sm text-zinc-800 dark:text-zinc-200 flex items-center gap-1 flex-wrap">
                             <span>{person.first_name} {person.last_name}</span>
-                            <AgeBadges lastName={person.last_name} />
+                            <AgeBadges lastName={person.last_name} age={age} />
                           </p>
                           {person.notes?.trim() && (
                             <p className="text-xs text-amber-700 dark:text-amber-300 mt-1 whitespace-pre-wrap">
@@ -653,7 +683,10 @@ export default function AttendanceClient({ people, initialLogs, currentDate, ser
               <tr key={person.id} className="border-b border-zinc-200 break-inside-avoid">
                 <td className="py-2 pr-3">
                   {person.first_name} {person.last_name}
-                  <AgeBadges lastName={person.last_name} />
+                  <AgeBadges
+                    lastName={person.last_name}
+                    age={calculateAge(person.birth_date, selectedDate)}
+                  />
                 </td>
                 <td className="py-2 pr-3">{getDisplayPhone(person)}</td>
                 <td className="py-2">{getRoleBadge(person.person_type).label}</td>

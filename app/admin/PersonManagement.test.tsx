@@ -259,6 +259,22 @@ describe("PersonManagement", () => {
     expect(screen.queryByText("Niño 👦")).not.toBeInTheDocument();
   });
 
+  it("shows age tags from surname codes", () => {
+    render(
+      <PersonManagement
+        initialPeople={[
+          makePerson({ id: "p-b", last_name: "Perez (B)", birth_date: null }),
+          makePerson({ id: "p-n", last_name: "Mora (n)", birth_date: null }),
+          makePerson({ id: "p-a", last_name: "Rivas (A)", birth_date: null }),
+        ]}
+      />,
+    );
+
+    expect(screen.getByText("Bebé 👶")).toBeInTheDocument();
+    expect(screen.getByText("Niño 👦")).toBeInTheDocument();
+    expect(screen.getByText("Adolescente 👱")).toBeInTheDocument();
+  });
+
   it("does not show notes when they are empty or only whitespace", () => {
     render(
       <PersonManagement

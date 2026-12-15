@@ -306,6 +306,22 @@ describe("PeopleManager", () => {
     expect(getRoleBadgeMock).toHaveBeenCalledWith("member");
   });
 
+  it("shows age tags from surname codes", () => {
+    render(
+      <PeopleManager
+        initialPeople={[
+          makePerson({ id: "p-b", last_name: "Perez (B)", birth_date: null }),
+          makePerson({ id: "p-n", last_name: "Mora (n)", birth_date: null }),
+          makePerson({ id: "p-a", last_name: "Rivas (A)", birth_date: null }),
+        ]}
+      />,
+    );
+
+    expect(screen.getByText("Bebé 👶")).toBeInTheDocument();
+    expect(screen.getByText("Niño 👦")).toBeInTheDocument();
+    expect(screen.getByText("Adolescente 👱")).toBeInTheDocument();
+  });
+
   it("preloads form values in edit mode and allows canceling edit", async () => {
     const user = userEvent.setup();
     const person = makePerson({

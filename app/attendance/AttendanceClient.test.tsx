@@ -110,6 +110,7 @@ type Person = {
   id_number: string | null;
   home_phone?: string | null;
   cell_phone?: string | null;
+  birth_date?: string | null;
   first_name: string;
   last_name: string;
   person_type: string;
@@ -284,6 +285,32 @@ describe("AttendanceClient", () => {
     expect(rows.find((row) => row.textContent?.includes("Luis Mora"))?.cells[0]).toHaveTextContent("Niño 👦");
     expect(rows.find((row) => row.textContent?.includes("Carla Rivas"))?.cells[0]).toHaveTextContent("Adolescente 👱");
     expect(rows.find((row) => row.textContent?.includes("David Soto"))?.cells[0]).toHaveTextContent(/^David Soto$/);
+  });
+
+  it("calculates age badges from birth_date", () => {
+    const people = [
+      { ...makePeople()[0], birth_date: "2024-01-01" },
+      { ...makePeople()[1], birth_date: "2018-01-01" },
+      { ...makePeople()[2], birth_date: "2012-01-01" },
+    ];
+
+    const { container } = render(
+      <AttendanceClient
+        people={people}
+        initialLogs={people.map((person) => ({ person_id: person.id }))}
+        currentDate="2026-07-15"
+        serverToday="2026-07-15"
+        attendanceDates={[]}
+      />,
+    );
+
+    const report = container.querySelector("section[aria-label='Listado de asistencia para imprimir']");
+    expect(report).toHaveTextContent("Ana Perez");
+    expect(report).toHaveTextContent("Bebé 👶");
+    expect(report).toHaveTextContent("Luis Mora");
+    expect(report).toHaveTextContent("Niño 👦");
+    expect(report).toHaveTextContent("Carla Rivas");
+    expect(report).toHaveTextContent("Adolescente 👱");
   });
 
   it("uses the attendance date in the PDF filename", async () => {

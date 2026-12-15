@@ -618,18 +618,18 @@ export default function PeopleManager({ initialPeople, rangeMember, rangeLeader 
                         {currentRole.label}
                       </span>
 
-                      {/* ETIQUETA DE EDAD: BEBÉ O NIÑO */}
-                      {age !== null && age >= 0 && age <= 3 && (
+                      {/* ETIQUETA DE EDAD */}
+                      {(person.last_name.includes("(B)") || person.last_name.includes("(b)") || (age !== null && age >= 0 && age <= 3)) && (
                         <span className="bg-sky-100 text-sky-800 dark:bg-sky-900/30 dark:text-sky-400 text-[10px] px-2 py-0.5 rounded-full font-medium flex items-center gap-0.5">
                           Bebé 👶
                         </span>
                       )}
-                      {age !== null && age >= 4 && age <= 11 && (
+                      {(person.last_name.includes("(N)") || person.last_name.includes("(n)") || (age !== null && age >= 4 && age <= 11)) && (
                         <span className="bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-400 text-[10px] px-2 py-0.5 rounded-full font-medium flex items-center gap-0.5">
                           Niño 👦
                         </span>
                       )}
-                      {age !== null && age >= 12 && age <= 17 && (
+                      {(person.last_name.includes("(A)") || person.last_name.includes("(a)") || (age !== null && age >= 12 && age <= 17)) && (
                         <span className="bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-400 text-[10px] px-2 py-0.5 rounded-full font-medium flex items-center gap-0.5">
                           Adolescente 👱
                         </span>
