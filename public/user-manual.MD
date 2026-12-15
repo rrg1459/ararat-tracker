@@ -58,7 +58,7 @@ Cada persona muestra junto a su nombre el contador **Asistencias**, con la canti
 
 Junto al nombre también pueden aparecer las etiquetas **Bebé**, **Niño** o **Adolescente**. Se determina por la fecha de nacimiento registrada o por el marcador del apellido entre paréntesis: `(B)`/`(b)`, `(N)`/`(n)` o `(A)`/`(a)`.
 
-Si la persona fue invitada por otra registrada, junto al nombre aparece **Invitado por:** y el primer nombre y primer apellido del invitador. Esta información también se incluye en el listado PDF.
+Si la persona fue invitada por otra registrada, debajo del nombre aparece **Invitado por:** con el primer nombre y primer apellido del invitador. En el listado PDF, esta información aparece en una línea independiente debajo del nombre.
 
 Para el día de hoy y sin texto en el buscador, **Total** muestra el número de personas del directorio.
 
@@ -82,7 +82,7 @@ Para cerrar el resumen, pulse **Cerrar**, haga clic fuera del cuadro o presione 
 
 El botón aparece solo cuando hay asistentes y está deshabilitado mientras se guarda un cambio o se genera el PDF. Puede generar el archivo tanto para la asistencia de hoy como para fechas anteriores.
 
-El PDF incluye el logo de la iglesia a la izquierda y, a la derecha, el título y la fecha completa en español. Debajo del logo aparecen primero los totales de miembros y visitantes y, al final, el **Total de asistentes**. Por ejemplo, la fecha se muestra `Domingo, 13 de diciembre de 2026`. Los líderes se incluyen en el total general, pero no en los totales de miembros o visitantes. Cada fila muestra nombre, teléfono y tipo de persona, y señala junto al nombre si es **Bebé**, **Niño** o **Adolescente**.
+El PDF incluye el logo de la iglesia a la izquierda y, a la derecha, el título y la fecha completa en español. Debajo del logo aparecen primero los totales de miembros y visitantes y, al final, el **Total de asistentes**. Por ejemplo, la fecha se muestra `Domingo, 13 de diciembre de 2026`. Los líderes se incluyen en el total general, pero no en los totales de miembros o visitantes. Cada fila muestra nombre, teléfono y tipo de persona, señala junto al nombre si es **Bebé**, **Niño** o **Adolescente** y muestra **Invitado por:** en una línea independiente cuando corresponde.
 
 En la columna **Teléfono** se muestra primero el teléfono celular y, si no está registrado, el teléfono de casa. Si no tiene ninguno de los dos, muestra `sin telefono`. Los números se presentan con el formato `(999)999-9999`. Se incluyen todos los asistentes de la fecha, aunque haya una búsqueda activa.
 
@@ -100,6 +100,7 @@ Después de generar o compartir el PDF, la aplicación intenta enviar al canal d
 En **Invitado por**, seleccione la persona que realizó la invitación. La opción puede quedar vacía como **Sin invitador**.
 Las opciones se ordenan alfabéticamente por nombre y apellido.
 Cuando una persona tiene un invitador, su ficha muestra un botón con su primer nombre y primer apellido. Al pulsar el botón se abre el registro del invitador para editarlo.
+El botón aparece debajo del contador de asistencias y mantiene su contenido en una sola línea.
 
 Para encontrar una persona en la lista, busque por nombre, apellido o cédula; el filtro se activa con tres caracteres. Para modificar un registro, pulse **Editar** junto a la persona, cambie sus datos y seleccione **Actualizar**.
 
