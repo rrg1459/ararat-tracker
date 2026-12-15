@@ -2,7 +2,7 @@
   <img src="ararat.png" alt="Logo de Iglesia Ararat" width="90">
   <div>
     <h2>Control de Asistencia de Ararat</h2>
-    <h3>Manual de usuario - 13 de diciembre de 2026</h3>
+    <h3>Manual de usuario - 14 de diciembre de 2026</h3>
   </div>
 </div>
 
@@ -54,6 +54,12 @@ En celulares, el botón de imprimir, el icono de resumen y los contadores **Asis
 
 En la lista, la cédula solo se muestra si está registrada, sus cifras aparecen separadas por puntos y el prefijo `V-`, cuando existe, se muestra en mayúscula.
 
+Cada persona muestra junto a su nombre el contador **Asistencias**, con la cantidad total de asistencias registrada en su historial.
+
+Junto al nombre también pueden aparecer las etiquetas **Bebé**, **Niño** o **Adolescente**. Se determina por la fecha de nacimiento registrada o por el marcador del apellido entre paréntesis: `(B)`/`(b)`, `(N)`/`(n)` o `(A)`/`(a)`.
+
+Si la persona fue invitada por otra registrada, junto al nombre aparece **Invitado por:** y el primer nombre y primer apellido del invitador. Esta información también se incluye en el listado PDF.
+
 Para el día de hoy y sin texto en el buscador, **Total** muestra el número de personas del directorio.
 
 Al elegir una fecha anterior, la lista es solo de consulta y muestra los asistentes registrados ese día. Los puntos en el calendario señalan fechas con asistencia.
@@ -82,6 +88,8 @@ En la columna **Teléfono** se muestra primero el teléfono celular y, si no est
 
 El nombre sugerido incluye la fecha de asistencia, por ejemplo `Asistencia-Ararat-2026-07-15.pdf`. El navegador controla el nombre final del archivo.
 
+Después de generar o compartir el PDF, la aplicación intenta enviar al canal de Telegram configurado un resumen con la fecha y los totales de miembros, visitantes y asistentes. Si Telegram no está configurado o falla el envío, el PDF se conserva y la aplicación muestra un aviso.
+
 ### Registrar o editar una persona
 
 1. Pulse <img src="gestion-de-personas.png" alt="Botón Gestión de personas" width="150" style="vertical-align: middle;">.
@@ -89,7 +97,13 @@ El nombre sugerido incluye la fecha de asistencia, por ejemplo `Asistencia-Arara
 3. Añada los datos de contacto, necesidades y notas disponibles.
 4. Pulse **Guardar Persona**.
 
+En **Invitado por**, seleccione la persona que realizó la invitación. La opción puede quedar vacía como **Sin invitador**.
+Las opciones se ordenan alfabéticamente por nombre y apellido.
+Cuando una persona tiene un invitador, su ficha muestra un botón con su primer nombre y primer apellido. Al pulsar el botón se abre el registro del invitador para editarlo.
+
 Para encontrar una persona en la lista, busque por nombre, apellido o cédula; el filtro se activa con tres caracteres. Para modificar un registro, pulse **Editar** junto a la persona, cambie sus datos y seleccione **Actualizar**.
+
+En la lista, cada persona muestra la cantidad total de asistencias registradas en su historial.
 
 En celulares el formulario de registro está oculto inicialmente; pulse **Mostrar registro de nueva persona** para abrirlo. Al editar una persona, el formulario se muestra automáticamente y el botón para ocultarlo desaparece hasta actualizar o cancelar la edición.
 
@@ -97,7 +111,7 @@ El formulario rechaza fechas futuras y edades mayores de 120 años. Para **Líde
 
 Al guardar una persona con **Visitante por primera vez** marcado, la fecha de primera visita se establece en la fecha actual del dispositivo, incluso al editar un registro existente. Admin y superadmin pueden corregir esa fecha en el panel administrativo.
 
-**Asistencia automática:** cuando un operator o admin crea una persona, el sistema intenta registrar también su asistencia para la fecha actual del servidor en UTC. Si falla, avisa que la persona fue creada pero la asistencia no se guardó. Para superadmin no se crea esa asistencia automáticamente.
+**Asistencia automática:** cuando un operator o admin crea una persona, el sistema intenta registrar también su asistencia para la fecha actual de Venezuela (zona horaria América/Caracas). Si falla, avisa que la persona fue creada pero la asistencia no se guardó. Para superadmin no se crea esa asistencia automáticamente.
 
 ### Cambiar datos de la cuenta
 
