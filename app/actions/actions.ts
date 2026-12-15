@@ -77,6 +77,7 @@ export async function registerPerson(formData: FormData): Promise<RegisterPerson
   // Insertamos en la tabla 'people' usando la nueva estructura de la base de datos
   const { data: person, error } = await supabase.from("people").insert([
     {
+      loaded_by: user?.id ?? null,
       id_number: idNumber,
       first_name: firstName,
       last_name: lastName,

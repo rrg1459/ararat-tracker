@@ -135,6 +135,7 @@ describe("actions", () => {
     expect(client.fromMock).toHaveBeenCalledWith("people");
     expect(client.personInsertMock).toHaveBeenCalledWith([
       expect.objectContaining({
+        loaded_by: "user-1",
         id_number: "v-12345",
         first_name: "Ana",
         last_name: "Perez",
