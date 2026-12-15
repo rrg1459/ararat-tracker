@@ -228,12 +228,11 @@ export default function PersonManagement({
                       </p>
 
                       {/* CONTADOR DE ASISTENCIAS */}
-                      {person.attendance_count > 0 && (
-
+                      {/* {person.attendance_count > 0 && ( */}
                         <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
                           📅 Asistencias: <strong className="font-bold">{person.attendance_count}</strong>
                         </span>
-                      )}
+                      {/* )} */}
                     </div>
 
                     <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate mt-1">
