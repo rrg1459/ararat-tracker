@@ -23,6 +23,7 @@ export interface Person {
   home_phone?: string | null;
   cell_phone?: string | null;
   birth_date?: string | null;
+  attendance_count?: number;
   first_name: string;
   last_name: string;
   person_type: string;
@@ -602,6 +603,9 @@ export default function AttendanceClient({ people, initialLogs, currentDate, ser
                               Cédula: {formatIdNumber(person.id_number)}
                             </p>
                           )}
+                          <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 border border-blue-200 dark:border-blue-800 mt-1">
+                            📅 Asistencias: <strong className="font-bold">{person.attendance_count ?? 0}</strong>
+                          </span>
                         </div>
                       </div>
 

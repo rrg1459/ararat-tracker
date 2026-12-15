@@ -109,6 +109,7 @@ type Person = {
   accepted_jesus: boolean;
   received_holy_spirit: boolean;
   notes: string | null;
+  attendance_count?: number;
 };
 
 function makePerson(overrides: Partial<Person> = {}): Person {
@@ -133,6 +134,7 @@ function makePerson(overrides: Partial<Person> = {}): Person {
     accepted_jesus: false,
     received_holy_spirit: false,
     notes: "Nota",
+    attendance_count: 0,
     ...overrides,
   };
 }
@@ -301,6 +303,7 @@ describe("PeopleManager", () => {
     expect(screen.getByText("Cristiano 🙏")).toBeInTheDocument();
     expect(screen.getByText("1ra Vez")).toBeInTheDocument();
     expect(screen.getByText("Oración 🙏")).toBeInTheDocument();
+    expect(screen.getAllByText(/📅 Asistencias:/)).toHaveLength(2);
 
     expect(getRoleBadgeMock).toHaveBeenCalledWith("visitor");
     expect(getRoleBadgeMock).toHaveBeenCalledWith("member");

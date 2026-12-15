@@ -131,12 +131,12 @@ describe("AttendancePage", () => {
     expect(screen.getByRole("link", { name: "Volver a Personas" })).toHaveAttribute("href", "/");
 
     expect(spies.attendanceEqMock).toHaveBeenCalledWith("created_at", today);
-    expect(spies.peopleSelectMock).toHaveBeenCalledWith("id, id_number, first_name, last_name, person_type, notes, home_phone, cell_phone");
+    expect(spies.peopleSelectMock).toHaveBeenCalledWith(expect.stringContaining("attendance_logs:attendance_logs(count)"));
     expect(spies.peopleOrderMock).toHaveBeenCalledWith("first_name", { ascending: true });
     expect(spies.datesGtMock).toHaveBeenCalledWith("attendance_date", "2026-07-10");
 
     expect(attendanceClientSpy).toHaveBeenCalledWith({
-      people: allPeople,
+      people: allPeople.map((person) => ({ ...person, attendance_count: 0 })),
       initialLogs: logs,
       currentDate: today,
       serverToday: today,
@@ -160,11 +160,11 @@ describe("AttendancePage", () => {
 
     expect(screen.getByText(`Consulta de fecha: ${targetDate}`)).toBeInTheDocument();
     expect(spies.attendanceEqMock).toHaveBeenCalledWith("created_at", targetDate);
-    expect(spies.peopleSelectMock).toHaveBeenCalledWith("id, id_number, first_name, last_name, person_type, notes, home_phone, cell_phone");
+    expect(spies.peopleSelectMock).toHaveBeenCalledWith(expect.stringContaining("attendance_logs:attendance_logs(count)"));
     expect(spies.peopleInMock).toHaveBeenCalledWith("id", ["p2", "p3"]);
 
     expect(attendanceClientSpy).toHaveBeenCalledWith({
-      people: attendedPeople,
+      people: attendedPeople.map((person) => ({ ...person, attendance_count: 0 })),
       initialLogs: logs,
       currentDate: targetDate,
       serverToday: new Date().toISOString().split("T")[0],

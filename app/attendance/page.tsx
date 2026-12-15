@@ -35,10 +35,16 @@ export default async function AttendancePage({ searchParams }: PageProps) {
 
     const { data: allPeople } = await supabase
       .from("people")
-      .select("id, id_number, first_name, last_name, person_type, notes, home_phone, cell_phone")
+      .select(`
+        id, id_number, first_name, last_name, person_type, notes, home_phone, cell_phone, birth_date,
+        attendance_logs:attendance_logs(count)
+      `)
       .order("first_name", { ascending: true });
 
-    people = allPeople || [];
+    people = (allPeople || []).map((person) => ({
+      ...person,
+      attendance_count: person.attendance_logs?.[0]?.count ?? 0,
+    }));
   } else {
     // PASADO: Traemos los logs de ese día específico
     const { data: logs } = await supabase
@@ -53,11 +59,17 @@ export default async function AttendancePage({ searchParams }: PageProps) {
       const personIds = initialLogs.map(log => log.person_id);
       const { data: attendedPeople } = await supabase
         .from("people")
-        .select("id, id_number, first_name, last_name, person_type, notes, home_phone, cell_phone")
+        .select(`
+          id, id_number, first_name, last_name, person_type, notes, home_phone, cell_phone, birth_date,
+          attendance_logs:attendance_logs(count)
+        `)
         .in("id", personIds)
         .order("first_name", { ascending: true });
 
-      people = attendedPeople || [];
+      people = (attendedPeople || []).map((person) => ({
+        ...person,
+        attendance_count: person.attendance_logs?.[0]?.count ?? 0,
+      }));
     } else {
       people = [];
     }

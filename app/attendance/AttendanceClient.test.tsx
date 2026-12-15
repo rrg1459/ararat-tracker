@@ -111,6 +111,7 @@ type Person = {
   home_phone?: string | null;
   cell_phone?: string | null;
   birth_date?: string | null;
+  attendance_count?: number;
   first_name: string;
   last_name: string;
   person_type: string;
@@ -119,9 +120,9 @@ type Person = {
 
 function makePeople(): Person[] {
   return [
-    { id: "p1", id_number: "V-123", first_name: "Ana", last_name: "Perez", person_type: "member", notes: "Needs prayer\nCall next week" },
-    { id: "p2", id_number: "V-999", first_name: "Luis", last_name: "Mora", person_type: "visitor", notes: null },
-    { id: "p3", id_number: null, first_name: "Carla", last_name: "Rivas", person_type: "visitor", notes: "  \n " },
+    { id: "p1", id_number: "V-123", first_name: "Ana", last_name: "Perez", person_type: "member", notes: "Needs prayer\nCall next week", attendance_count: 3 },
+    { id: "p2", id_number: "V-999", first_name: "Luis", last_name: "Mora", person_type: "visitor", notes: null, attendance_count: 2 },
+    { id: "p3", id_number: null, first_name: "Carla", last_name: "Rivas", person_type: "visitor", notes: "  \n ", attendance_count: 1 },
   ];
 }
 
@@ -285,6 +286,7 @@ describe("AttendanceClient", () => {
     expect(rows.find((row) => row.textContent?.includes("Luis Mora"))?.cells[0]).toHaveTextContent("Niño 👦");
     expect(rows.find((row) => row.textContent?.includes("Carla Rivas"))?.cells[0]).toHaveTextContent("Adolescente 👱");
     expect(rows.find((row) => row.textContent?.includes("David Soto"))?.cells[0]).toHaveTextContent(/^David Soto$/);
+    expect(screen.getAllByText(/📅 Asistencias:/)).toHaveLength(4);
   });
 
   it("calculates age badges from birth_date", () => {

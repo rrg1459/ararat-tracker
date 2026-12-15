@@ -617,6 +617,9 @@ export default function PeopleManager({ initialPeople, rangeMember, rangeLeader 
                       <span className={`inline-block text-[10px] px-2 py-0.5 rounded-full ${currentRole.classes}`}>
                         {currentRole.label}
                       </span>
+                      <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                        📅 Asistencias: <strong className="font-bold">{person.attendance_count ?? 0}</strong>
+                      </span>
 
                       {/* ETIQUETA DE EDAD */}
                       {(person.last_name.includes("(B)") || person.last_name.includes("(b)") || (age !== null && age >= 0 && age <= 3)) && (

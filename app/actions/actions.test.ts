@@ -101,11 +101,14 @@ function makeRegisterPersonClient({
 describe("actions", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.useRealTimers();
     process.env.NEXT_PUBLIC_SUPABASE_URL = "https://example.supabase.co";
     process.env.SUPABASE_SERVICE_ROLE_KEY = "service-role-key";
   });
 
   it("registerPerson inserts normalized payload and revalidates on success", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-07-16T02:30:00.000Z"));
     const client = makeRegisterPersonClient();
     createClientMock.mockResolvedValue(client.supabase);
 
@@ -146,7 +149,7 @@ describe("actions", () => {
     ]);
     expect(client.attendanceInsertMock).toHaveBeenCalledWith({
       person_id: "person-1",
-      created_at: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+      created_at: "2026-07-15",
     });
     expect(revalidatePathMock).toHaveBeenCalledWith("/");
     expect(result).toEqual({ success: true });
