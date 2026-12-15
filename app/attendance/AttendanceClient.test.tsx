@@ -615,7 +615,7 @@ describe("AttendanceClient", () => {
 
     const getPeopleOrder = () =>
       screen.getAllByRole("checkbox").map((checkbox) =>
-        checkbox.closest("label")?.querySelector("p")?.textContent
+        checkbox.closest("label")?.querySelector("p.font-semibold")?.textContent
       );
 
     expect(getPeopleOrder()).toEqual(["Luis Mora", "Ana Perez", "Carla Rivas"]);

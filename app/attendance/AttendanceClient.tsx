@@ -588,24 +588,24 @@ export default function AttendanceClient({ people, initialLogs, currentDate, ser
                           />
                         )}
                         <div>
+                          {person.id_number?.trim() && (
+                            <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                              Cédula: {formatIdNumber(person.id_number)}
+                            </p>
+                          )}
                           <p className="font-semibold text-sm text-zinc-800 dark:text-zinc-200 flex items-center gap-1 flex-wrap">
                             <span>{person.first_name} {person.last_name}</span>
                             <AgeBadges lastName={person.last_name} age={age} />
                           </p>
+                          <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 border border-blue-200 dark:border-blue-800 mt-1">
+                            📅 Asistencias: <strong className="font-bold">{person.attendance_count ?? 0}</strong>
+                          </span>
                           {person.notes?.trim() && (
                             <p className="text-xs text-amber-700 dark:text-amber-300 mt-1 whitespace-pre-wrap">
                               <span aria-hidden="true">📝 </span>
                               {person.notes}
                             </p>
                           )}
-                          {person.id_number?.trim() && (
-                            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                              Cédula: {formatIdNumber(person.id_number)}
-                            </p>
-                          )}
-                          <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 border border-blue-200 dark:border-blue-800 mt-1">
-                            📅 Asistencias: <strong className="font-bold">{person.attendance_count ?? 0}</strong>
-                          </span>
                         </div>
                       </div>
 
