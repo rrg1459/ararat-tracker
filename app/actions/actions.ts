@@ -9,6 +9,18 @@ type RegisterPersonResult =
   | { success: true }
   | { success: false; error: string; personCreated?: boolean };
 
+function getLocalDateString(date = new Date(), timeZone = "America/Caracas") {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(date);
+
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return `${values.year}-${values.month}-${values.day}`;
+}
+
 export async function registerPerson(formData: FormData): Promise<RegisterPersonResult> {
   const supabase = await createClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
@@ -103,7 +115,7 @@ export async function registerPerson(formData: FormData): Promise<RegisterPerson
   if (user) {
     const { error: attendanceError } = await supabase.from("attendance_logs").insert({
       person_id: person.id,
-      created_at: new Date().toISOString().split("T")[0],
+      created_at: getLocalDateString(),
     });
 
     if (attendanceError) {
