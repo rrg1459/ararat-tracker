@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "../utils/supabase";
 import { createAdminClient } from "../utils/supabase-admin";
 import DashboardClient from "./DashboardClient";
+import { getAllAttendanceLogs } from "./attendance-logs";
 
 export default async function AdminPage() {
   const supabase = await createClient();
@@ -62,16 +63,12 @@ export default async function AdminPage() {
   `)
     .order("created_at", { ascending: false });
 
-  const { data: attendanceLogs } = await supabase
-    .from("attendance_logs")
-    .select(`
-    *,
-    people!inner (
-      person_type,
-      is_first_time_visitor
-    )
-  `)
-    .order("created_at", { ascending: false });
+  const attendanceLogs = await getAllAttendanceLogs(supabase);
+
+  const { data: attendanceDatesData } = await supabase
+    .from("attendance_dates")
+    .select("attendance_date")
+    .order("attendance_date", { ascending: true });
 
   const formattedPeople = people?.map(person => ({
     ...person,
@@ -114,13 +111,15 @@ export default async function AdminPage() {
   }
 
   // 5. Pasar los usuarios ya filtrados al cliente
+
   return (
     <DashboardClient
       userName={userName}
       userRole={userRole}
       initialUsers={authUsers}
       initialPeople={formattedPeople ?? []}
-      attendanceLogs={attendanceLogs ?? []}
+      attendanceLogs={attendanceLogs}
+      attendanceDates={(attendanceDatesData ?? []).map((row) => row.attendance_date)}
       appSettings={appSettings ?? []}
     />
   );

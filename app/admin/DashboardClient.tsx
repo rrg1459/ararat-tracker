@@ -17,6 +17,7 @@ interface DashboardClientProps {
   initialUsers: User[];
   initialPeople: People[];
   attendanceLogs: attendanceLogs[];
+  attendanceDates?: string[];
   appSettings: { key: string; value: number }[];
 }
 
@@ -26,6 +27,7 @@ export default function DashboardClient({
   initialUsers,
   initialPeople,
   attendanceLogs,
+  attendanceDates = [],
   appSettings
 }: DashboardClientProps) {
   const router = useRouter();
@@ -305,7 +307,14 @@ export default function DashboardClient({
               )}
               {activeTab === "users" && (userRole === "superadmin" || userRole === "admin") && <UserManagement userRole={userRole} initialUsers={initialUsers} />}
               {activeTab === "persons" && (userRole === "superadmin" || userRole === "admin") && (
-                <PersonManagement initialPeople={initialPeople} canEditDates canExport={userRole === "superadmin"} canDelete={userRole === "superadmin"} />
+                <PersonManagement
+                  initialPeople={initialPeople}
+                  attendanceLogs={attendanceLogs}
+                  attendanceDates={attendanceDates}
+                  canEditDates
+                  canExport={userRole === "superadmin"}
+                  canDelete={userRole === "superadmin"}
+                />
               )}
               {activeTab === "settings" && (userRole === "superadmin") && (
                 <SettingsManagement appSettings={appSettings} />

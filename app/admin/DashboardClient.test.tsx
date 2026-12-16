@@ -333,6 +333,8 @@ describe("DashboardClient", () => {
     expect(screen.getByTestId("person-management")).toBeInTheDocument();
     expect(personManagementSpy).toHaveBeenCalledWith({
       initialPeople: makePeople(),
+      attendanceLogs: makeAttendanceLogs(),
+      attendanceDates: [],
       canEditDates: true,
       canExport: false,
       canDelete: false,
@@ -354,6 +356,8 @@ describe("DashboardClient", () => {
     fireEvent.click(screen.getByRole("button", { name: /Personas/ }));
     expect(personManagementSpy).toHaveBeenCalledWith({
       initialPeople: makePeople(),
+      attendanceLogs: [],
+      attendanceDates: [],
       canEditDates: true,
       canExport: true,
       canDelete: true,

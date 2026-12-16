@@ -10,6 +10,7 @@ import { deletePerson } from "../actions/actions";
 import { adminUpdatePersonDates } from "../actions/admin-actions";
 import PersonSearch, { filterPeopleBySearch, isPersonSearchActive } from "../components/PersonSearch";
 import { getRoleBadge } from "../utils/person-role-badge";
+import AttendanceExport, { type AttendanceExportLog } from "./AttendanceExport";
 
 registerLocale("es", es);
 
@@ -42,11 +43,15 @@ export interface People {
 
 export default function PersonManagement({
   initialPeople = [],
+  attendanceLogs = [],
+  attendanceDates = [],
   canEditDates = false,
   canExport = false,
   canDelete = false,
 }: {
   initialPeople?: People[];
+  attendanceLogs?: AttendanceExportLog[];
+  attendanceDates?: string[];
   canEditDates?: boolean;
   canExport?: boolean;
   canDelete?: boolean;
@@ -59,43 +64,6 @@ export default function PersonManagement({
   const [baptizedAt, setBaptizedAt] = useState("");
   const [isSavingDates, setIsSavingDates] = useState(false);
   const filteredPeople = filterPeopleBySearch(peopleList, searchTerm);
-
-  const handleExport = () => {
-    const columns = [
-      { key: "first_name", label: "Nombres" },
-      { key: "last_name", label: "Apellidos" },
-      { key: "home_phone", label: "Teléfono local" },
-      { key: "email", label: "Correo" },
-      { key: "birth_date", label: "Fecha de nacimiento" },
-      { key: "person_type", label: "Tipo de persona" },
-      { key: "cell_phone", label: "Teléfono celular" },
-      { key: "first_visit_date", label: "Fecha de 1era Visita" },
-      { key: "baptized_at", label: "Bautizado el" },
-      { key: "notes", label: "Notas" },
-    ] as const satisfies readonly { key: keyof People; label: string }[];
-    const csvCell = (value: string | boolean | null | undefined) => {
-      let text = value == null ? "" : String(value);
-      if (/^[\s]*[=+\-@]/.test(text)) {
-        text = `'${text}`;
-      }
-      return `"${text.replace(/"/g, '""')}"`;
-    };
-    const csv = [
-      columns.map((column) => csvCell(column.label)).join(","),
-      ...peopleList.map((person) => columns.map((column) => csvCell(person[column.key])).join(",")),
-    ].join("\r\n");
-    const url = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
-    try {
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `personas-${format(new Date(), "yyyyMMMdd", { locale: es })}.csv`;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-    } finally {
-      URL.revokeObjectURL(url);
-    }
-  };
 
   const handleEditDates = (person: People) => {
     setEditingDatesId(person.id);
@@ -172,17 +140,12 @@ export default function PersonManagement({
           <h3 className="text-md sm:text-xl font-bold text-zinc-800 dark:text-zinc-200">
             Personas Registradas ({peopleList.length})
           </h3>
-          {canExport && (
-            <button
-              type="button"
-              onClick={handleExport}
-              disabled={peopleList.length === 0}
-              className="hidden lg:inline-flex shrink-0 rounded-md bg-green-600 px-3 py-2 text-sm font-semibold text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <span aria-hidden="true">📥 </span>
-              Exportar a CSV
-            </button>
-          )}
+          <AttendanceExport
+            people={peopleList}
+            attendanceLogs={attendanceLogs}
+            attendanceDates={attendanceDates}
+            canExport={canExport}
+          />
         </div>
 
         <PersonSearch value={searchTerm} onChange={setSearchTerm} />

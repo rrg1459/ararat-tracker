@@ -29,6 +29,7 @@ vi.mock("./DashboardClient", () => ({
     initialUsers: Array<{ id: string }>;
     initialPeople: Array<Record<string, unknown>>;
     attendanceLogs: Array<Record<string, unknown>>;
+    attendanceDates: string[];
     appSettings: Array<Record<string, unknown>>;
   }) => <div data-testid="dashboard-client">{JSON.stringify(props)}</div>,
 }));
@@ -42,6 +43,7 @@ type BuildSupabaseOptions = {
   profile?: { role?: string; full_name?: string } | null;
   people?: Array<Record<string, unknown>>;
   attendanceLogs?: Array<Record<string, unknown>>;
+  attendanceDates?: Array<{ attendance_date: string }>;
   appSettings?: Array<Record<string, unknown>>;
   userProfiles?: Array<{ id: string; role: string; is_active: boolean }>;
 };
@@ -52,6 +54,7 @@ function buildSupabaseMock(options: BuildSupabaseOptions) {
     profile = null,
     people = [],
     attendanceLogs = [],
+    attendanceDates = [],
     appSettings = [],
     userProfiles = [],
   } = options;
@@ -92,7 +95,17 @@ function buildSupabaseMock(options: BuildSupabaseOptions) {
       if (table === "attendance_logs") {
         return {
           select: vi.fn(() => ({
-            order: vi.fn().mockResolvedValue({ data: attendanceLogs }),
+            order: vi.fn(() => ({
+              range: vi.fn().mockResolvedValue({ data: attendanceLogs, error: null }),
+            })),
+          })),
+        };
+      }
+
+      if (table === "attendance_dates") {
+        return {
+          select: vi.fn(() => ({
+            order: vi.fn().mockResolvedValue({ data: attendanceDates }),
           })),
         };
       }
@@ -167,6 +180,7 @@ describe("AdminPage", () => {
           },
         ],
         attendanceLogs: [{ id: "l1" }],
+        attendanceDates: [],
         appSettings: [{ key: "min_age_member", value: 18 }],
       }),
     );
@@ -198,6 +212,7 @@ describe("AdminPage", () => {
         },
       ],
       attendanceLogs: [{ id: "l1" }],
+      attendanceDates: [],
       appSettings: [{ key: "min_age_member", value: 18 }],
     });
   });
@@ -222,6 +237,7 @@ describe("AdminPage", () => {
           },
         ],
         attendanceLogs: [],
+        attendanceDates: [],
         appSettings: [{ key: "max_age_leader", value: 60 }],
       }),
     );
@@ -252,6 +268,7 @@ describe("AdminPage", () => {
         },
       ],
       attendanceLogs: [],
+      attendanceDates: [],
       appSettings: [{ key: "max_age_leader", value: 60 }],
     });
   });
