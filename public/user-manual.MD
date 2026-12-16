@@ -156,14 +156,14 @@ Al editar una cuenta, deje la nueva contraseña en blanco para conservar la actu
 
 En una pantalla grande, abra **Gestión de Personas** en el panel administrativo. Junto al título **Personas Registradas** aparecen dos botones alineados a la derecha:
 
-- **Exportar a CSV:** descarga directamente el listado completo con el formato de asistencia.
+- **Exportar a CSV:** descarga directamente el listado completo de las personas registradas en la aplicación. El nombre del archivo será `listado-personas-2026nov27.csv` para una descarga realizada el 27 de noviembre de 2026.
 - **Exportar Asistencia...:** abre el cuadro de opciones para elegir el formato y el orden.
 
 Ambos botones están deshabilitados si la lista está vacía.
 
 #### Exportación rápida a CSV
 
-El archivo incluye el mismo formato que el reporte de asistencia:
+El archivo contiene el siguiente formato:
 
 - `#`
 - Nombre completo
@@ -189,7 +189,7 @@ Seleccione las opciones y pulse **Exportar**. Use **Cancelar** para cerrar el cu
 
 El PDF usa hojas A4 horizontales y divide las fechas en bloques de hasta 15 columnas por página. Las columnas compactas **#**, tipo, **INV** y **Total Asistencias** están centradas y ajustadas a su tamaño. El CSV conserva la misma estructura y puede abrirse en hojas de cálculo.
 
-Los nombres de archivo incluyen la fecha de descarga, por ejemplo `personas-2026nov17.csv` o `asistencia-personas-2026nov17.pdf`.
+Los nombres de archivo incluyen la fecha de descarga, por ejemplo `asistencia-personas-2026nov17.csv` o `asistencia-personas-2026nov17.pdf` según sea el caso.
 
 ### Ajustar rangos de edad para miembros y líderes
 
