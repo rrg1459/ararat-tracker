@@ -103,6 +103,50 @@ describe("AttendanceExport", () => {
     expect(screen.queryByRole("button", { name: "Exportar Asistencia..." })).not.toBeInTheDocument();
   });
 
+  it("exports the detailed people CSV with the requested columns", async () => {
+    const user = userEvent.setup();
+    const createObjectURL = vi.fn().mockReturnValue("blob:people");
+    const revokeObjectURL = vi.fn();
+    const clickLink = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    vi.stubGlobal("URL", class extends URL {
+      static createObjectURL = createObjectURL;
+      static revokeObjectURL = revokeObjectURL;
+    });
+
+    try {
+      render(
+        <AttendanceExport
+          people={[{
+            id: "person-1",
+            first_name: "Ana",
+            last_name: "Perez",
+            home_phone: "0212-5555555",
+            email: "ana@example.com",
+            birth_date: "1990-04-10",
+            person_type: "member",
+            cell_phone: "0414-1234567",
+            first_visit_date: "2026-01-10",
+            baptized_at: "2026-06-20",
+            notes: "=SUM(A1:A2)",
+            attendance_count: 2,
+          }]}
+          canExport
+        />,
+      );
+
+      await user.click(screen.getByRole("button", { name: "Exportar a CSV" }));
+
+      const csv = await readCsv(createObjectURL);
+      expect(csv).toContain('"Nombres","Apellidos","Teléfono local","Correo","Fecha de nacimiento","Tipo de persona","Teléfono celular","Fecha de 1era Visita","Bautizado el","Notas"');
+      expect(csv).toContain('"Ana","Perez","0212-5555555","ana@example.com","1990-04-10","member","0414-1234567","2026-01-10","2026-06-20","\'=SUM(A1:A2)"');
+      expect(clickLink).toHaveBeenCalledOnce();
+      expect(revokeObjectURL).toHaveBeenCalledWith("blob:people");
+    } finally {
+      clickLink.mockRestore();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("exports CSV rows safely with dates and person type codes", async () => {
     const user = userEvent.setup();
     const createObjectURL = vi.fn().mockReturnValue("blob:attendance");

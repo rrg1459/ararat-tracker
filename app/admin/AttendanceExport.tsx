@@ -9,6 +9,13 @@ export interface AttendanceExportPerson {
   first_name: string;
   last_name: string;
   person_type: string;
+  home_phone?: string | null;
+  cell_phone?: string | null;
+  email?: string | null;
+  birth_date?: string | null;
+  first_visit_date?: string | null;
+  baptized_at?: string | null;
+  notes?: string | null;
   invited_by_id?: string | null;
   attendance_count: number;
 }
@@ -127,7 +134,7 @@ export default function AttendanceExport({
     try {
       const link = document.createElement("a");
       link.href = url;
-      link.download = `personas-${format(new Date(), "yyyyMMMdd", { locale: es })}.csv`;
+      link.download = `asistencia-personas-${format(new Date(), "yyyyMMMdd", { locale: es })}.csv`;
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -253,6 +260,43 @@ export default function AttendanceExport({
     pdf.save(`asistencia-personas-${format(new Date(), "yyyyMMMdd", { locale: es })}.pdf`);
   };
 
+  const handleExportPeople = () => {
+    const columns = [
+      { key: "first_name", label: "Nombres" },
+      { key: "last_name", label: "Apellidos" },
+      { key: "home_phone", label: "Teléfono local" },
+      { key: "email", label: "Correo" },
+      { key: "birth_date", label: "Fecha de nacimiento" },
+      { key: "person_type", label: "Tipo de persona" },
+      { key: "cell_phone", label: "Teléfono celular" },
+      { key: "first_visit_date", label: "Fecha de 1era Visita" },
+      { key: "baptized_at", label: "Bautizado el" },
+      { key: "notes", label: "Notas" },
+    ] as const satisfies readonly { key: keyof AttendanceExportPerson; label: string }[];
+    const csvCell = (value: string | boolean | null | undefined) => {
+      let text = value == null ? "" : String(value);
+      if (/^[\s]*[=+\-@]/.test(text)) {
+        text = `'${text}`;
+      }
+      return `"${text.replace(/"/g, '""')}"`;
+    };
+    const csv = [
+      columns.map((column) => csvCell(column.label)).join(","),
+      ...people.map((person) => columns.map((column) => csvCell(person[column.key])).join(",")),
+    ].join("\r\n");
+    const url = URL.createObjectURL(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }));
+    try {
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `listado-personas-${format(new Date(), "yyyyMMMdd", { locale: es })}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  };
+
   const handleExport = async () => {
     const exportedPeople = getExportPeople();
     if (exportedPeople.length === 0) return;
@@ -279,7 +323,7 @@ export default function AttendanceExport({
         </button>
         <button
           type="button"
-          onClick={() => downloadCsv(people)}
+          onClick={handleExportPeople}
           disabled={people.length === 0}
           className="hidden lg:inline-flex shrink-0 rounded-md bg-green-600 px-3 py-2 text-sm font-semibold text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50"
         >
