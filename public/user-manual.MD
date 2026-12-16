@@ -2,7 +2,7 @@
   <img src="ararat.png" alt="Logo de Iglesia Ararat" width="90">
   <div>
     <h2>Control de Asistencia de Ararat</h2>
-    <h3>Manual de usuario - 14 de diciembre de 2026</h3>
+    <h3>Manual de usuario - 16 de diciembre de 2026</h3>
   </div>
 </div>
 
@@ -22,10 +22,11 @@
 | Crear y gestionar usuarios operator | — | ✅ | ✅ |
 | Eliminar personas | — | — | ✅ |
 | Crear y gestionar usuarios admin | — | — | ✅ |
+| Exportar registros de asistencia en CSV o PDF | — | — | ✅ |
 | Exportar personas a CSV | — | — | ✅ |
 | Cambiar rangos de edad configurados para miembros y líderes | — | — | ✅ |
 
-El panel de usuarios no muestra cuentas superadmin. El botón de exportación solo aparece en pantallas grandes. Consulte las limitaciones de validación de edades en **Registrar o editar una persona**.
+El panel de usuarios no muestra cuentas superadmin. Los botones de exportación solo aparecen en pantallas grandes. Consulte las limitaciones de validación de edades en **Registrar o editar una persona**.
 
 ## 2. Funciones para todos los perfiles
 
@@ -77,7 +78,7 @@ Para cerrar el resumen, pulse **Cerrar**, haga clic fuera del cuadro o presione 
 ### Imprimir o guardar la asistencia en PDF
 
 1. En una pantalla de escritorio, seleccione la fecha de asistencia que desea consultar.
-2. Pulse el botón <img src="imprimir.png" alt="Botón Imprimir" width="90" style="vertical-align: middle;">, junto a los contadores.
+2. Pulse el botón <img src="imprimir.png" alt="Botón Imprimir" width="90" style="vertical-align: middle;"> para escritorios y <img src="imprimir-corto.png" alt="Botón Imprimir" width="40" style="vertical-align: middle;"> para celulares, junto a los contadores.
 3. Espere a que se genere el archivo. En celular, el navegador puede abrir el menú de compartir para enviarlo por redes sociales, correo u otras aplicaciones. Si no ofrece compartir, confirme dónde guardar el PDF.
 
 El botón aparece solo cuando hay asistentes y está deshabilitado mientras se guarda un cambio o se genera el PDF. Puede generar el archivo tanto para la asistencia de hoy como para fechas anteriores.
@@ -87,8 +88,6 @@ El PDF incluye el logo de la iglesia a la izquierda y, a la derecha, el título 
 En la columna **Teléfono** se muestra primero el teléfono celular y, si no está registrado, el teléfono de casa. Si no tiene ninguno de los dos, muestra `sin telefono`. Los números se presentan con el formato `(999)999-9999`. Se incluyen todos los asistentes de la fecha, aunque haya una búsqueda activa.
 
 El nombre sugerido incluye la fecha de asistencia, por ejemplo `Asistencia-Ararat-2026-07-15.pdf`. El navegador controla el nombre final del archivo.
-
-Después de generar o compartir el PDF, la aplicación intenta enviar al canal de Telegram configurado un resumen con la fecha y los totales de miembros, visitantes y asistentes. Si Telegram no está configurado o falla el envío, el PDF se conserva y la aplicación muestra un aviso.
 
 ### Registrar o editar una persona
 
@@ -138,7 +137,7 @@ Si el navegador no ofrece la opción de compartir, se copia el enlace para que p
 
 En la pestaña **Personas** puede consultar la lista y el número de asistencias de cada persona. Para modificar las fechas de **primera visita** y **bautismo**, pulse **Editar Primera Visita y Bautismo** junto a la persona y después **Guardar** o **Cancelar**. Solo superadmin puede eliminar registros.
 
-Para filtrar la lista, busque por nombre, apellido o cédula; el filtro se activa con tres caracteres. La exportación a CSV incluye todas las personas, independientemente de la búsqueda.
+Para filtrar la lista, busque por nombre, apellido o cédula; el filtro se activa con tres caracteres. Los archivos de asistencia incluyen todas las personas según las opciones elegidas, independientemente de la búsqueda de la lista.
 
 > Al eliminar una persona con asistencias, la confirmación advierte que también se borrará su historial.
 
@@ -153,11 +152,44 @@ Al editar una cuenta, deje la nueva contraseña en blanco para conservar la actu
 
 ## 4. Funciones exclusivas de Superadmin
 
-### Exportar personas
+### Exportar registros de asistencia
 
-En una pantalla grande, abra **Gestión de Personas** en el panel administrativo y pulse **Exportar a CSV**, junto al título *Personas Registradas*. El botón está deshabilitado si la lista está vacía.
+En una pantalla grande, abra **Gestión de Personas** en el panel administrativo. Junto al título **Personas Registradas** aparecen dos botones alineados a la derecha:
 
-El archivo contiene nombres, apellidos, teléfonos, correo, fecha de nacimiento, tipo de persona, primera visita, bautismo y notas. Su nombre incluye la fecha de descarga, por ejemplo `personas-2026nov17.csv`.
+- **Exportar a CSV:** descarga directamente el listado completo con el formato de asistencia.
+- **Exportar Asistencia...:** abre el cuadro de opciones para elegir el formato y el orden.
+
+Ambos botones están deshabilitados si la lista está vacía.
+
+#### Exportación rápida a CSV
+
+El archivo incluye el mismo formato que el reporte de asistencia:
+
+- `#`
+- Nombre completo
+- Tipo de persona: `L` para líder, `M` para miembro y `V` para visitante
+- Invitaciones realizadas
+- Total de asistencias
+- Una columna por fecha de asistencia
+
+Las fechas aparecen en dos líneas: mes abreviado y día en la primera línea, y año en la segunda. Los días con asistencia se señalan con **X**; al final se muestra **TOTAL POR DIA** con la cantidad de personas presentes en cada fecha.
+
+#### Exportación configurable
+
+Al pulsar **Exportar Asistencia...** se muestra un cuadro con estas opciones:
+
+- **Formato:** CSV o PDF.
+- **Dirección:** ascendente o descendente.
+- **Ordenar por:** nombre, invitaciones o asistencias.
+  - **Invitaciones:** ordena según la cantidad de personas que cada persona ha invitado.
+- **Mostrar solo personas con invitaciones:** excluye a las personas que no hayan realizado ninguna invitación. Este filtro puede combinarse con la opción de incluir personas con 0 asistencias.
+- **Incluir personas con 0 asistencias:** incluye también a las personas sin asistencias registradas. Si no se marca, solo se incluyen personas con al menos una asistencia.
+
+Seleccione las opciones y pulse **Exportar**. Use **Cancelar** para cerrar el cuadro sin descargar.
+
+El PDF usa hojas A4 horizontales y divide las fechas en bloques de hasta 15 columnas por página. Las columnas compactas **#**, tipo, **INV** y **Total Asistencias** están centradas y ajustadas a su tamaño. El CSV conserva la misma estructura y puede abrirse en hojas de cálculo.
+
+Los nombres de archivo incluyen la fecha de descarga, por ejemplo `personas-2026nov17.csv` o `asistencia-personas-2026nov17.pdf`.
 
 ### Ajustar rangos de edad para miembros y líderes
 
