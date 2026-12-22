@@ -178,20 +178,17 @@ describe("AttendanceClient", () => {
         expect(pdfSaveMock).toHaveBeenCalledWith("Asistencia-Ararat-2026-07-15.pdf");
       });
       await waitFor(() => {
-        expect(sendTelegramAttendanceChannelMock).toHaveBeenCalledWith([
-          "📋 <b>Listado de asistencia impreso</b>",
-          "Miércoles, 15 de julio de 2026",
-          "Miembros: 1",
-          "Visitantes: 1",
-          "-------------",
-          "Total: 2",
-        ].join("\n"));
+        expect(sendTelegramAttendanceChannelMock).toHaveBeenCalledWith(
+          expect.stringMatching(
+            /^📋 <b>Listado de asistencia impreso<\/b>\nMiércoles, 15 de julio de 2026 a las \d{2}:\d{2} (AM|PM)\nMiembros: 1\nVisitantes: 1\n-+\nTotal: 2$/,
+          ),
+        );
       });
 
       const report = container.querySelector("section[aria-label='Listado de asistencia para imprimir']") as HTMLElement;
       expect(report).toHaveClass("hidden", "print:block");
       expect(within(report).getByRole("img", { name: "Logo Iglesia Ararat", hidden: true })).toBeInTheDocument();
-      expect(report).toHaveTextContent("Miércoles, 15 de julio de 2026");
+      expect(report).toHaveTextContent(/Miércoles, 15 de julio de 2026 a las \d{2}:\d{2} (AM|PM)/);
       expect(report).toHaveTextContent("Asistentes: 2");
       expect(report).toHaveTextContent("Miembros: 1");
       expect(report).toHaveTextContent("Visitantes: 1");

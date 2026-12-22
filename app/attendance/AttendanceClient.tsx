@@ -99,7 +99,8 @@ function calculateAge(birthDate: string | null | undefined, referenceDate: Date)
 
 function formatPrintDate(date: Date) {
   const formattedDate = format(date, "EEEE, d 'de' MMMM 'de' yyyy", { locale: es });
-  return formattedDate.charAt(0).toUpperCase() + formattedDate.slice(1);
+  const formattedTime = format(new Date(), "hh:mm a");
+  return `${formattedDate.charAt(0).toUpperCase() + formattedDate.slice(1)} a las ${formattedTime}`;
 }
 
 async function loadLogoDataUrl() {
