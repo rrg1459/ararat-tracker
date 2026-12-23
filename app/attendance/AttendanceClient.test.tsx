@@ -180,7 +180,7 @@ describe("AttendanceClient", () => {
       await waitFor(() => {
         expect(sendTelegramAttendanceChannelMock).toHaveBeenCalledWith(
           expect.stringMatching(
-            /^📋 <b>Listado de asistencia impreso<\/b>\nMiércoles, 15 de julio de 2026 a las \d{2}:\d{2} (AM|PM)\nMiembros: 1\nVisitantes: 1\n-+\nTotal: 2$/,
+            /^📋 <b>Listado de asistencia impreso<\/b>\ndel Miércoles, 15 de julio de 2026\nImpreso el (lunes|martes|miércoles|jueves|viernes|sábado|domingo), \d{1,2} de (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre) de \d{4} a las \d{2}:\d{2} (AM|PM)\nMiembros: 1\nVisitantes: 1\n-+\nTotal: 2$/,
           ),
         );
       });
@@ -188,7 +188,8 @@ describe("AttendanceClient", () => {
       const report = container.querySelector("section[aria-label='Listado de asistencia para imprimir']") as HTMLElement;
       expect(report).toHaveClass("hidden", "print:block");
       expect(within(report).getByRole("img", { name: "Logo Iglesia Ararat", hidden: true })).toBeInTheDocument();
-      expect(report).toHaveTextContent(/Miércoles, 15 de julio de 2026 a las \d{2}:\d{2} (AM|PM)/);
+      expect(report).toHaveTextContent("Miércoles, 15 de julio de 2026");
+      expect(report).toHaveTextContent(/Impreso el (lunes|martes|miércoles|jueves|viernes|sábado|domingo), \d{1,2} de (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre) de \d{4} a las \d{2}:\d{2} (AM|PM)/);
       expect(report).toHaveTextContent("Asistentes: 2");
       expect(report).toHaveTextContent("Miembros: 1");
       expect(report).toHaveTextContent("Visitantes: 1");

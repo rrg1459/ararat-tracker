@@ -97,10 +97,13 @@ function calculateAge(birthDate: string | null | undefined, referenceDate: Date)
   return age;
 }
 
-function formatPrintDate(date: Date) {
+function formatAttendanceDate(date: Date) {
   const formattedDate = format(date, "EEEE, d 'de' MMMM 'de' yyyy", { locale: es });
-  const formattedTime = format(new Date(), "hh:mm a");
-  return `${formattedDate.charAt(0).toUpperCase() + formattedDate.slice(1)} a las ${formattedTime}`;
+  return formattedDate.charAt(0).toUpperCase() + formattedDate.slice(1);
+}
+
+function formatPrintTimestamp(date: Date) {
+  return format(date, "EEEE, d 'de' MMMM 'de' yyyy 'a las' hh:mm a", { locale: es });
 }
 
 async function loadLogoDataUrl() {
@@ -164,7 +167,14 @@ export default function AttendanceClient({ people, initialLogs, currentDate, ser
   const [pendingPersonIds, setPendingPersonIds] = useState<Set<string>>(new Set());
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
   const [message, setMessage] = useState("");
+  const [printedAt, setPrintedAt] = useState<Date>(() => new Date());
   const summaryDialog = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const updatePrintTimestamp = () => setPrintedAt(new Date());
+    window.addEventListener("beforeprint", updatePrintTimestamp);
+    return () => window.removeEventListener("beforeprint", updatePrintTimestamp);
+  }, []);
 
   useEffect(() => {
     const localToday = format(new Date(), "yyyy-MM-dd");
@@ -197,6 +207,8 @@ export default function AttendanceClient({ people, initialLogs, currentDate, ser
       return;
     }
 
+    const printTimestamp = new Date();
+    setPrintedAt(printTimestamp);
     setIsGeneratingPdf(true);
     setMessage("Generando PDF...");
 
@@ -223,8 +235,12 @@ export default function AttendanceClient({ people, initialLogs, currentDate, ser
 
       pdf.setFont("helvetica", "normal");
       pdf.setFontSize(11);
-      pdf.text(selectedDate ? formatPrintDate(selectedDate) : dateKey, 112, y);
-      y = 50;
+      pdf.text('del ' + (selectedDate ? formatAttendanceDate(selectedDate) : dateKey), 112, y);
+      y += 6;
+      pdf.setFontSize(9);
+      pdf.text(`Impreso el ${formatPrintTimestamp(printTimestamp)}`, 112, y);
+      pdf.setFontSize(11);
+      y = 56;
       pdf.text(`Miembros: ${attendedPeople.filter((person) => person.person_type === "member").length} personas`, margin, y);
       y += 6;
       pdf.text(`Visitantes: ${attendedPeople.filter((person) => person.person_type === "visitor").length} personas`, margin, y);
@@ -309,10 +325,11 @@ export default function AttendanceClient({ people, initialLogs, currentDate, ser
       const visitors = attendedPeople.filter((person) => person.person_type === "visitor").length;
       const telegramMessage = [
         "📋 <b>Listado de asistencia impreso</b>",
-        `${selectedDate ? formatPrintDate(selectedDate) : dateKey}`,
+        `del ${selectedDate ? formatAttendanceDate(selectedDate) : dateKey}`,
+        `Impreso el ${formatPrintTimestamp(printTimestamp)}`,
         `Miembros: ${members}`,
         `Visitantes: ${visitors}`,
-        `-------------`,
+        `--------------------`,
         `Total: ${attendedPeople.length}`,
       ].join("\n");
       const telegramNotification = sendTelegramAttendanceChannel(telegramMessage)
@@ -701,7 +718,8 @@ export default function AttendanceClient({ people, initialLogs, currentDate, ser
           <AraratLogo size={60} priority />
           <div>
             <h2 className="text-xl font-bold">Listado de asistencia</h2>
-            <p>{selectedDate ? formatPrintDate(selectedDate) : dateKey}</p>
+            <p>{selectedDate ? formatAttendanceDate(selectedDate) : dateKey}</p>
+            <p>Impreso el {printedAt ? formatPrintTimestamp(printedAt) : formatPrintTimestamp(new Date())}</p>
             <p>Asistentes: {attendedPeople.length} personas</p>
             <p>Miembros: {attendedPeople.filter((person) => person.person_type === "member").length} personas</p>
             <p>Visitantes: {attendedPeople.filter((person) => person.person_type === "visitor").length} personas</p>
