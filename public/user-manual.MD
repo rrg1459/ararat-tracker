@@ -2,7 +2,7 @@
   <img src="ararat.png" alt="Logo de Iglesia Ararat" width="90">
   <div>
     <h2>Control de Asistencia de Ararat</h2>
-    <h3>Manual de usuario - 16 de diciembre de 2026</h3>
+    <h3>Manual de usuario - 22 de diciembre de 2026</h3>
   </div>
 </div>
 
@@ -83,7 +83,9 @@ Para cerrar el resumen, pulse **Cerrar**, haga clic fuera del cuadro o presione 
 
 El botón aparece solo cuando hay asistentes y está deshabilitado mientras se guarda un cambio o se genera el PDF. Puede generar el archivo tanto para la asistencia de hoy como para fechas anteriores.
 
-El PDF incluye el logo de la iglesia a la izquierda y, a la derecha, el título y la fecha completa en español. Debajo del logo aparecen primero los totales de miembros y visitantes y, al final, el **Total de asistentes**. Por ejemplo, la fecha se muestra `Domingo, 13 de diciembre de 2026`. Los líderes se incluyen en el total general, pero no en los totales de miembros o visitantes. Cada fila muestra nombre, teléfono y tipo de persona, señala junto al nombre si es **Bebé**, **Niño** o **Adolescente** y, cuando corresponde, muestra el tipo habitual o **(1ra vez)** si la persona fue registrada en la fecha seleccionada. En una persona de primera visita, el nombre también puede incluir **Invitado por:** si fue invitado por una persona registrada.
+El PDF incluye el logo de la iglesia a la izquierda y, a la derecha, el título y la fecha completa en español. Debajo aparece una segunda línea con la fecha y hora exacta en que se imprimió el listado. Esta marca es independiente de la fecha de asistencia seleccionada. Por ejemplo, puede mostrar `Miércoles, 15 de julio de 2026` y, en la siguiente línea, `Impreso el martes, 22 de diciembre de 2026 a las 08:05 PM`.
+
+Debajo del logo aparecen primero los totales de miembros y visitantes y, al final, el **Total de asistentes**. Por ejemplo, la fecha de asistencia se muestra `Domingo, 13 de diciembre de 2026`. Los líderes se incluyen en el total general, pero no en los totales de miembros o visitantes. Cada fila muestra nombre, teléfono y tipo de persona, señala junto al nombre si es **Bebé**, **Niño** o **Adolescente** y, cuando corresponde, muestra el tipo habitual o **(1ra vez)** si la persona fue registrada en la fecha seleccionada. En una persona de primera visita, el nombre también puede incluir **Invitado por:** si fue invitado por una persona registrada.
 
 En la columna **Teléfono** se muestra primero el teléfono celular y, si no está registrado, el teléfono de casa. Si no tiene ninguno de los dos, muestra `sin telefono`. Los números se presentan con el formato `(999)999-9999`. Se incluyen todos los asistentes de la fecha, aunque haya una búsqueda activa.
 
